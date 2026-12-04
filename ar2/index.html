@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root { color-scheme: dark; }
 html, body { margin: 0; background: #0e1217; }
@@ -179,6 +180,15 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 @media (max-width: 560px) { .ar-topics { padding-left: 8px; } }
 .ar-topic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 8em) auto; gap: 10px; align-items: center; font-size: 13px; padding: 5px 6px; border-top: 1px solid var(--ar-line); }
 .ar-topic .ar-bar-track { height: 6px; }
+.ar-bar-fill.is-adm { background: var(--ar-chart-2); }
+.ar-cov { display: block; font-size: 11px; font-weight: 500; color: var(--ar-muted); margin-top: 1px; }
+.ar-cov.is-full { color: var(--ar-accent); }
+.ar-cov-line { margin: -4px 0 10px; }
+.ar-gap-tag { display: inline-block; vertical-align: 1px; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--ar-muted); border: 1px dashed var(--ar-line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.ar-topic-d.is-gap > summary, .ar-topic.is-none { color: var(--ar-muted); }
+.ar-topic-d.is-gap > summary b { color: var(--ar-muted); }
+.ar-topic.is-none > span:first-child { padding-left: 1.1em; }
+.ar-topic.is-none .ar-li-v { font-size: 11px; }
 @media (max-width: 560px) { .ar-grp > details > summary { grid-template-columns: 1.6em minmax(0, 1fr) auto 1em; } .ar-topic { grid-template-columns: minmax(0, 1fr) auto; } .ar-topic .ar-bar-track { display: none; } }
 .ar-vtabs { display: inline-flex; background: var(--ar-bg); border: 1px solid var(--ar-line); border-radius: 999px; padding: 3px; }
 .ar-vtab { font: inherit; font-size: 13px; font-weight: 600; color: var(--ar-muted); background: transparent; border: 0; border-radius: 999px; padding: 5px 14px; cursor: pointer; min-height: 32px; }
@@ -234,6 +244,22 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 .ar-table td.ar-hide-sm.ar-muted { white-space: nowrap; }
 .ar-part { display: grid; gap: 16px; min-width: 0; }
 .ar-subswitch { justify-self: start; }
+.ar-searchwrap { position: relative; margin-bottom: 10px; }
+.ar-searchwrap .ar-search { margin-bottom: 0; padding-right: 40px; }
+.ar-searchwrap .ar-search::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.ar-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--ar-muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.ar-clear:hover { color: var(--ar-fg); background: var(--ar-panel-2); }
+.ar-clear:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 1px; }
+mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.ar-hit { font-style: italic; }
+.ar-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ar-head-end { justify-content: flex-end; }
+.ar-filterbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ar-filterbar .ar-status { flex: none; }
+.ar-filterbar .ar-vtab { padding: 5px 12px; white-space: nowrap; }
+.ar-filterbar .ar-vtab b { font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; color: inherit; opacity: .75; }
+.ar-wmetric .ar-vtab.is-on, .ar-filterbar .ar-vtab.is-on { background: var(--ar-accent); color: var(--ar-ink); }
+.ar-filterbar .ar-unitsel { flex: 1 1 auto; min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-th-auto .ar-th-prev { background: linear-gradient(135deg, #0e1217 0 50%, #f5f7f8 50% 100%); }
 .ar-expand { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 .ar-card-head .ar-expand { margin: 0; }
@@ -249,6 +275,47 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 .ar-dtab.is-on { background: var(--ar-accent); color: var(--ar-ink); }
 .ar-dtab:focus-visible { outline: 2px solid var(--ar-accent); outline-offset: 2px; }
 .ar-vt-label { font-size: 11px; }
+.dv-lead { margin: -4px 0 12px; font-size: 13px; color: var(--ar-muted); }
+.dv-lead b { color: var(--ar-fg); }
+.dv-chart { position: relative; }
+.dv-axis { display: flex; flex-direction: column; justify-content: space-between; height: 180px; padding: 22px 0 0; font-size: 11px; color: var(--ar-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.dv-axis span { line-height: 1; transform: translateY(-50%); }
+.dv-axis span:last-child { transform: none; }
+.dv-plot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-items: end; padding-top: 4px; }
+.dv-col { display: grid; gap: 6px; justify-items: center; cursor: pointer; border-radius: 12px; padding: 0 2px 4px; outline: none; }
+.dv-col:hover .dv-track, .dv-col:focus-visible .dv-track { box-shadow: 0 0 0 2px var(--ar-accent); }
+.dv-track { position: relative; width: 100%; max-width: 64px; height: 180px; border-radius: 12px 12px 6px 6px;
+  background:
+    linear-gradient(to top, transparent calc(50% - 0.5px), color-mix(in srgb, var(--ar-line) 80%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--ar-line) 80%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    color-mix(in srgb, var(--ar-panel-2) 70%, var(--ar-panel));
+  border: 1px solid var(--ar-line); display: flex; align-items: flex-end; overflow: visible; }
+.dv-bar { --c: var(--ar-accent); position: relative; width: 100%; height: var(--h); min-height: 4px; border-radius: 10px 10px 5px 5px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--c) 70%, var(--ar-panel)) 0%, var(--c) 70%, color-mix(in srgb, var(--c) 75%, white) 100%);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35); transform-origin: bottom; }
+.dv-r2 .dv-bar { --c: color-mix(in srgb, var(--ar-accent) 90%, var(--ar-panel)); }
+.dv-r3 .dv-bar { --c: color-mix(in srgb, var(--ar-accent) 80%, var(--ar-panel)); }
+.dv-r4 .dv-bar { --c: color-mix(in srgb, var(--ar-accent) 70%, var(--ar-panel)); }
+.dv-r5 .dv-bar { --c: color-mix(in srgb, var(--ar-accent) 62%, var(--ar-panel)); }
+.dv-val { display: grid; justify-items: center; line-height: 1.05; white-space: nowrap; min-height: 34px; align-content: end; }
+.dv-val b { font-size: 20px; font-weight: 700; color: var(--ar-fg); font-variant-numeric: tabular-nums; }
+.dv-val > span { font-size: 10.5px; color: var(--ar-muted); font-variant-numeric: tabular-nums; }
+.dv-foot { display: grid; justify-items: center; gap: 3px; min-height: 40px; }
+.dv-rank { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--ar-panel-2); color: var(--ar-muted); }
+.dv-r1 .dv-rank { background: var(--ar-gold); color: #2a1f05; }
+.dv-r2 .dv-rank { background: var(--ar-silver); color: #1a2029; }
+.dv-r3 .dv-rank { background: var(--ar-bronze); color: #2a1609; }
+.dv-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dv-rate { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ar-accent) 16%, transparent); color: var(--ar-fg); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .dv-grow .dv-bar { animation: dv-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .dv-grow .dv-r2 .dv-bar { animation-delay: .05s; } .dv-grow .dv-r3 .dv-bar { animation-delay: .1s; }
+  .dv-grow .dv-r4 .dv-bar { animation-delay: .15s; } .dv-grow .dv-r5 .dv-bar { animation-delay: .2s; }
+  @keyframes dv-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+@media (max-width: 420px) { .dv-plot { gap: 5px; } .dv-val b { font-size: 17px; } .dv-track { height: 160px; } }
+.cj-box { position: relative; height: 260px; width: 100%; }
+@media (max-width: 420px) { .cj-box { height: 240px; } }
 .ar-sub { font-size: 14px; font-weight: 600; margin: 16px 0 10px; color: var(--ar-muted); }
 .ar-gaps { display: grid; gap: 12px; }
 .ar-gap-g { display: grid; gap: 6px; }
@@ -281,8 +348,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="dashboard" id="menu-dashboard">Dashboard</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="resident" id="menu-resident">Residents</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="arcases" id="menu-arcases">Cases</button>
-    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="consult" id="menu-consult">Top Consult</button>
-    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="ward" id="menu-ward">Top Ward</button>
+    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="ward" id="menu-ward">Ward</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="theme" id="menu-theme">Theme</button>
    </div>
   </nav>
@@ -294,34 +360,26 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
    </div>
    <div class="ar-part" data-viewpart="cases" data-v="all">
    <section class="ar-card" id="ar-arcases">
-    <div class="ar-card-head">
-     <h2>All cases</h2>
-     <div class="ar-tools">
-      <select class="dash-select ar-month" id="arc-status" aria-label="Which cases"><option value="ar">AR presented</option><option value="all">All submitted</option></select>
-      <select class="dash-select ar-month" id="arc-group" data-draw="arc-group" aria-label="Unit (consult or underlying disease)" data-source="cases tos"></select>
+    <h2 class="ar-sr">All cases</h2>
+    <div class="ar-filterbar">
+     <div class="ar-vtabs ar-status" role="group" aria-label="Which cases" data-draw="arc-status" data-source="cases">
+      <button class="ar-vtab is-on" type="button" aria-pressed="true" data-status="ar" id="arc-st-ar">AR</button>
+      <button class="ar-vtab" type="button" aria-pressed="false" data-status="all" id="arc-st-all">All</button>
      </div>
+     <select class="dash-select ar-month ar-unitsel" id="arc-group" data-draw="arc-group" aria-label="Unit (consult or underlying disease)" data-source="cases tos"></select>
     </div>
-    <input class="ar-search" id="arc-search" type="search" name="case-search" autocomplete="off" placeholder="Search diagnosis, resident, ward…" aria-label="Search cases">
+    <div class="ar-searchwrap"><input class="ar-search" id="arc-search" type="search" name="case-search" autocomplete="off" placeholder="Search diagnosis, resident, ward…" aria-label="Search cases"><button class="ar-clear" type="button" id="arc-clear" aria-label="Clear search" hidden>×</button></div>
     <div class="ar-expand" role="group" aria-label="Expand or collapse cases"><button class="ar-more-btn" type="button" id="arc-expand">Expand all</button><button class="ar-more-btn" type="button" id="arc-collapse">Collapse all</button></div>
-    <p class="ar-note" data-draw="arc-count">—</p>
+    <p class="ar-note" data-draw="arc-count" aria-live="polite">—</p>
     <div class="ar-post" data-draw="arcases" data-source="cases"></div>
    </section>
    </div>
    <div class="ar-part" data-viewpart="cases" data-v="sub" hidden="">
    <section class="ar-card" id="ar-casetypes">
-    <div class="ar-card-head"><h2>Case by subspecialty</h2><div class="ar-expand" role="group" aria-label="Expand or collapse subspecialties"><button class="ar-more-btn" type="button" id="sub-expand">Expand all</button><button class="ar-more-btn" type="button" id="sub-collapse">Collapse all</button></div></div>
+    <div class="ar-card-head ar-head-end"><h2 class="ar-sr">Case by subspecialty</h2><div class="ar-expand" role="group" aria-label="Expand or collapse subspecialties"><button class="ar-more-btn" type="button" id="sub-expand">Expand all</button><button class="ar-more-btn" type="button" id="sub-collapse">Collapse all</button></div></div>
+    <p class="ar-note ar-cov-line" data-draw="gapcount">—</p>
     <div class="ar-grp" data-draw="casetypes" data-source="tos_groups tos_topics cases"></div>
-   </section>
-   <section class="ar-card" id="ar-gaps">
-    <div class="ar-card-head"><h2>topics not presented</h2><span class="ar-muted" data-draw="gapcount">—</span></div>
-    <div class="ar-tablewrap">
-     <table class="ar-table ar-gaptable" data-source="tos_topics" data-row-key="topic">
-      <thead><tr><th data-field="group">Subspecialty</th><th data-field="topic">Topic</th><th class="num" data-field="submitted">Cases submitted</th></tr></thead>
-      <tbody data-draw="gaps"></tbody>
-     </table>
-    </div>
-    <div class="ar-more" data-draw="gaps-more"></div>
-    <p class="ar-note">Topics with no case presented at AR in the selected period. Cases submitted is how many submitted cases matched the topic; 0 means no case has come up at all.</p>
+    <p class="ar-note">Each subspecialty shows how many of its TOS topics have been presented at AR. Open one to see every topic: greyed topics have no case presented yet, and "no case" means no submitted case matched the topic.</p>
     <details class="ar-note" id="ar-case-how"><summary>How cases are matched to TOS topics</summary><p>Each topic of the Table of Specification has a keyword list (shown in Sources as "TOS 2568-2569 topics"). A case is counted under every topic whose keywords appear in its diagnosis, for example "Thyroid storm with AF with RF type 1" counts under Hyper/Hypothyroidism, Arrhythmia and Acute respiratory failure. Topics that an inpatient diagnosis cannot show, such as PTF interpretation, tobacco counselling, ICD10, genetics and research methods, are left out. Diagnoses that match no topic are counted as Unclassified.</p></details>
    </section>
    </div>
@@ -344,12 +402,13 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
      <div class="ar-chart" data-draw="dash-res" data-source="leaderboard"></div>
     </section>
     <section class="ar-card" id="dash-ward-card">
-     <div class="ar-card-head"><h2>Top 5 wards</h2></div>
+     <div class="ar-card-head"><h2>Top 5 wards</h2>
+      <div class="ar-tabs" role="group" aria-label="Ward ranking">
+       <button class="ar-dtab is-on" type="button" aria-pressed="true" data-metric="ar" id="wtab-ar">AR</button>
+       <button class="ar-dtab" type="button" aria-pressed="false" data-metric="adm" id="wtab-adm">Admissions</button>
+      </div>
+     </div>
      <div class="ar-chart" data-draw="dash-ward" data-source="wards"></div>
-    </section>
-    <section class="ar-card" id="dash-consult-card">
-     <div class="ar-card-head"><h2>Top 5 consult units</h2><span class="ar-muted ar-dsub">consult + underlying disease</span></div>
-     <div class="ar-chart" data-draw="dash-consult" data-source="services"></div>
     </section>
    </div>
    <p class="ar-note">Bars show cases presented at AR; ties go to the one with more cases submitted. Tap a bar for presented of submitted.</p>
@@ -394,14 +453,6 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
    </div>
   </section>
 
-  <section class="ar-panel" id="consult" role="tabpanel" aria-labelledby="menu-consult" hidden="">
-   <section class="ar-card" id="ar-services">
-    <div class="ar-card-head"><h2>Consult units</h2></div>
-    <div class="ar-list" data-draw="services" data-source="services"></div>
-    <p class="ar-note">A case counts once for every unit it consulted, and for every unit its underlying disease belongs to (matched with the same TOS keywords as diagnoses, e.g. ESRD → Nephrology, SLE → Rheumatology). Bar and number show cases presented at AR; small text is cases submitted and the share presented.</p>
-   </section>
-  </section>
-
   <section class="ar-panel" id="current" role="tabpanel" aria-labelledby="menu-current">
    <section class="ar-card" id="ar-current">
     <div class="ar-card-head">
@@ -418,13 +469,20 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 
   <section class="ar-panel" id="ward" role="tabpanel" aria-labelledby="menu-ward" hidden="">
    <section class="ar-card" id="ar-wards">
-    <div class="ar-card-head"><h2>Top Admission Ward</h2>
-     <div class="ar-vtabs" data-view="wards" role="group" aria-label="View">
+    <div class="ar-card-head"><h2>Wards</h2>
+     <div class="ar-tools">
+      <div class="ar-vtabs ar-wmetric" role="group" aria-label="Rank wards by">
+       <button class="ar-vtab is-on" type="button" aria-pressed="true" data-wm="adm" id="wards-m-adm">Admit</button>
+       <button class="ar-vtab" type="button" aria-pressed="false" data-wm="ar" id="wards-m-ar">AR</button>
+      </div>
+      <div class="ar-vtabs" data-view="wards" role="group" aria-label="View">
        <button class="ar-vtab is-on" type="button" aria-pressed="true" data-v="list" id="wards-v-list">List</button>
        <button class="ar-vtab" type="button" aria-pressed="false" data-v="chart" id="wards-v-chart">Chart</button>
       </div>
+     </div>
     </div>
-    <div class="ar-list" data-viewpart="wards" data-v="list" data-draw="wards" data-source="wards"></div>
+    <div class="ar-grp" data-viewpart="wards" data-v="list" data-draw="wards" data-source="wards cases"></div>
+    <p class="ar-note" data-viewpart="wards" data-v="list">Tap a ward to see its cases; cases presented at AR are marked AR and listed first.</p>
     <div class="ar-chart" data-viewpart="wards" data-v="chart" data-draw="wards-chart" data-source="wards" hidden=""></div>
    </section>
   </section>
@@ -474,7 +532,6 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   </section>
  </div>
 </div>
-
 
 </div>
 <script>window.TOS_TOPICS = [{"group": "Cardiology", "topic": "Ischemic heart disease", "keywords": "\\bN?STEMI|wall ?STEMI|\\bACS\\b|unstable angina|myocardial infarction|\\bMI\\b|\\bTVD\\b|\\bDVD\\b|\\bSVD\\b|ischemic cardiomyopathy|\\bICM\\b|GRACE"}, {"group": "Cardiology", "topic": "Valvular heart diseases", "keywords": "valv|aortic stenosis|mitral stenosis|regurgitation|\\bMVR\\b|\\bAVR\\b"}, {"group": "Cardiology", "topic": "Arrhythmia", "keywords": "\\bAF\\b|atrial fib|flutter|\\bSVT\\b|\\bVT\\b|\\bVF\\b|bradycardia|heart block|\\bCHB\\b|\\bAVB\\b|AV block|tachycardia|arrhythm|sick sinus|\\bSSS\\b|torsade|\\bWPW\\b|AVNRT"}, {"group": "Cardiology", "topic": "Pericardial diseases", "keywords": "pericard|tamponade"}, {"group": "Cardiology", "topic": "Myocardial diseases (cardiomyopathy, heart failure)", "keywords": "cardiomyopathy|myocarditis|heart failure|\\bADHF\\b|HFrEF|HFpEF|\\bCHF\\b|cardiogenic shock|RV failure|right.sided heart failure|pulmonary hypertension|\\bHF\\b|r(igh)?t\\.? ?sided"}, {"group": "Cardiology", "topic": "Endocardial diseases", "keywords": "endocarditis|\\bIE\\b"}, {"group": "Cardiology", "topic": "Peripheral vascular diseases", "keywords": "aortic dissection|aneurysm|\\bPAD\\b|limb ischemia|arterial occlusion|intramural hematoma|\\bAAA\\b"}, {"group": "Pulmonary system", "topic": "Interstitial lung disease", "keywords": "\\bILD\\b|interstitial lung|pulmonary fibrosis|\\bIPF\\b|pneumonitis"}, {"group": "Pulmonary system", "topic": "Asthma", "keywords": "asthma"}, {"group": "Pulmonary system", "topic": "COPD", "keywords": "COPD"}, {"group": "Pulmonary system", "topic": "Malignant neoplasm of bronchus and lung", "keywords": "lung mass|lung cancer|NSCLC|SCLC|bronchogenic"}, {"group": "Pulmonary system", "topic": "Pulmonary embolism", "keywords": "pulmonary embol|\\bPE\\b"}, {"group": "Pulmonary system", "topic": "Pleural effusion", "keywords": "pleural effusion|parapneumonic|empyema|hydrothorax"}, {"group": "Pulmonary system", "topic": "Spontaneous pneumothorax", "keywords": "pneumothorax"}, {"group": "Pulmonary system", "topic": "Sleep apnea / hypoventilation", "keywords": "\\bOSA\\b|sleep apnea|hypoventilation|CO2 reten"}, {"group": "Pulmonary system", "topic": "Acute respiratory failure", "keywords": "respiratory failure|\\bRF\\b|\\bARF\\b|RF ?type|hypercapni|RS failure"}, {"group": "Pulmonary system", "topic": "Infectious lung disease", "keywords": "pneumon(ia|oa)|\\bCAP\\b|\\bHAP\\b|\\bVAP\\b|tuberculosis|\\bTB\\b|lung abscess|bronchiectasis|influenza|\\bRSV\\b|COVID|\\bPCP\\b"}, {"group": "Nephrology", "topic": "Acute nephritic syndrome", "keywords": "nephritic|glomerulonephritis"}, {"group": "Nephrology", "topic": "Nephrotic syndrome", "keywords": "nephrotic"}, {"group": "Nephrology", "topic": "RPGN", "keywords": "RPGN|rapidly progressive"}, {"group": "Nephrology", "topic": "CKD / ESRD", "keywords": "\\bCKD\\b|ESRD|ESKD|uremic|dialysis|\\bHD\\b|CAPD|PD.?related|peritoneal dialysis|volume overload"}, {"group": "Nephrology", "topic": "AKI", "keywords": "\\bAKI\\b|acute kidney|\\bAKD\\b|rhabdomyolysis|pre ?renal|\\bHRS\\b"}, {"group": "Nephrology", "topic": "Drug-induced tubulointerstitial diseases", "keywords": "interstitial nephritis|\\bAIN\\b|\\bTIN\\b|tubulopathy"}, {"group": "Nephrology", "topic": "Hyponatremia / hypernatremia", "keywords": "natremia|\\bSIAD"}, {"group": "Nephrology", "topic": "Hypokalemia / hyperkalemia", "keywords": "kalemia"}, {"group": "Nephrology", "topic": "Acidosis", "keywords": "(?<!keto)acidosis|\\bMALA\\b"}, {"group": "Nephrology", "topic": "Obstructive uropathy", "keywords": "obstructive uropathy|hydronephrosis|urinary retention"}, {"group": "Gastroenterology & Hepatology", "topic": "Peptic ulcers", "keywords": "peptic|gastric ulcer|duodenal ulcer|\\bPUD\\b"}, {"group": "Gastroenterology & Hepatology", "topic": "Irritable bowel syndrome / constipation", "keywords": "irritable bowel|\\bIBS\\b|constipation|stercoral"}, {"group": "Gastroenterology & Hepatology", "topic": "Fatty liver disease / alcoholic hepatitis", "keywords": "fatty liver|MASLD|NAFLD|alcoholic hepatitis"}, {"group": "Gastroenterology & Hepatology", "topic": "TB peritonitis / carcinomatosis peritonei", "keywords": "TB peritonitis|tuberculous peritonitis|carcinomatosis"}, {"group": "Gastroenterology & Hepatology", "topic": "Non-infective gastroenteritis and colitis / paralytic ileus", "keywords": "colitis|ileus|gastroenteritis|enterocolitis|\\bAGE\\b|diarrh|proctitis"}, {"group": "Gastroenterology & Hepatology", "topic": "Chronic hepatitis B", "keywords": "\\bHBV\\b|hepatitis B"}, {"group": "Gastroenterology & Hepatology", "topic": "Chronic hepatitis C", "keywords": "\\bHCV\\b|hepatitis C"}, {"group": "Gastroenterology & Hepatology", "topic": "Cirrhotic ascites / SBP", "keywords": "cirrhosis|\\bSBP\\b|ascites|ACLF|hepatic encephalopathy|(?<!non.)variceal|spontaneous bacterial peritonitis|\\bHRS\\b|hepatorenal"}, {"group": "Gastroenterology & Hepatology", "topic": "Drug-induced / ischemic hepatitis / Wilson's disease", "keywords": "drug.induced hepatitis|\\bDILI\\b|ischemic hepatitis|herbal|wilson|fulminant hepatitis|acute hepatitis"}, {"group": "Gastroenterology & Hepatology", "topic": "GERD", "keywords": "GERD|reflux"}, {"group": "Gastroenterology & Hepatology", "topic": "Gall stone and its complications / liver abscess", "keywords": "cholangitis|cholecyst|gall ?stone|\\bCBD\\b|choledoch|liver abscess|biliary"}, {"group": "Gastroenterology & Hepatology", "topic": "Acute pancreatitis", "keywords": "pancreatitis"}, {"group": "Gastroenterology & Hepatology", "topic": "Dyspepsia", "keywords": "dyspepsia"}, {"group": "Gastroenterology & Hepatology", "topic": "Upper GI bleeding", "keywords": "UGIB|UGIH|upper GI|melena|hematemesis|\\bSRMD\\b|non.?variceal|gastrointestinal hem"}, {"group": "Neurology", "topic": "Meningitis", "keywords": "mening|menig"}, {"group": "Neurology", "topic": "Encephalitis, myelitis and encephalomyelitis", "keywords": "encephalit|myelitis"}, {"group": "Neurology", "topic": "Cerebral infarction", "keywords": "stroke|infarct|\\bAIS\\b|\\bTIA\\b|NIHSS"}, {"group": "Neurology", "topic": "Intracerebral hemorrhage", "keywords": "\\bICH\\b|intracerebral h|\\bSDH\\b|subarachnoid|\\bSAH\\b"}, {"group": "Neurology", "topic": "Migraine", "keywords": "migraine"}, {"group": "Neurology", "topic": "Other headache syndromes", "keywords": "headache"}, {"group": "Neurology", "topic": "Alzheimer's disease / dementia", "keywords": "alzheimer|dementia"}, {"group": "Neurology", "topic": "Parkinson's disease", "keywords": "parkinson"}, {"group": "Neurology", "topic": "Epilepsy / status epilepticus", "keywords": "seizure|epilep"}, {"group": "Neurology", "topic": "Myasthenia gravis", "keywords": "myasthenia"}, {"group": "Neurology", "topic": "Inflammatory polyneuropathies", "keywords": "\\bGBS\\b|guillain|CIDP|polyneuropath"}, {"group": "Neurology", "topic": "Multiple sclerosis / demyelinating diseases", "keywords": "multiple sclerosis|NMOSD|demyelinat|\\bADEM\\b"}, {"group": "Hematology", "topic": "Underproduction anemia", "keywords": "aplastic|iron deficiency|megaloblastic|B12|folate|anemia of chronic|\\bPRCA\\b|pancytopenia"}, {"group": "Hematology", "topic": "Hemolytic anemia", "keywords": "hemoly|\\bAIHA\\b|\\bTTP\\b|\\bHUS\\b|G6PD|thalass"}, {"group": "Hematology", "topic": "Acquired coagulation disorders", "keywords": "\\bDIC\\b|coagulopathy|acquired von willebrand|vitamin K|hyperfibrinolysis|DOAC.associated|warfarin"}, {"group": "Hematology", "topic": "Hereditary bleeding disorder", "keywords": "hemophilia|hereditary bleeding"}, {"group": "Hematology", "topic": "Thrombocytopenia", "keywords": "thrombocytopeni|\\bITP\\b"}, {"group": "Hematology", "topic": "Venous thromboembolism", "keywords": "\\bDVT\\b|venous thromb|pulmonary embol|\\bPE\\b|\\bVTE\\b|portal vein thromb"}, {"group": "Hematology", "topic": "Hematologic malignancies", "keywords": "\\bAML\\b|\\bAPL\\b|\\bALL\\b|\\bCML\\b|\\bCLL\\b|\\bMDS\\b|leuk|lymphoma|myeloma|\\bMM\\b|\\bMPN\\b"}, {"group": "Hematology", "topic": "Transfusion medicine", "keywords": "transfusion"}, {"group": "Hematology", "topic": "Leukocytosis / leukopenia", "keywords": "neutropeni|leukocytosis|leukopenia|agranulocyt|hyperleuko"}, {"group": "Infectious Disease", "topic": "HIV medicine", "keywords": "\\bHIV\\b|\\bAIDS\\b|cryptococc|\\bPCP\\b|pneumocystis|toxoplasm"}, {"group": "Infectious Disease", "topic": "Clinical microbiology (named organism)", "keywords": "\\bMDR\\b|ESBL|MRSA|MSSA|\\bCRE\\b|carbapenem|\\bGNB\\b|\\bGPC\\b|E\\.? ?coli|klebsiella|agalactiae|streptococc|staphylococc|pseudomonas|acinetobacter"}, {"group": "Infectious Disease", "topic": "Sexually transmitted disease", "keywords": "syphilis|gonorr|chlamydia|\\bSTD\\b|\\bSTI\\b"}, {"group": "Infectious Disease", "topic": "Tropical infections", "keywords": "melioid|leptospir|scrub typhus|rickett|dengue|malaria|typhoid|murine"}, {"group": "Infectious Disease", "topic": "Emerging infectious disease", "keywords": "influenza|COVID|\\bRSV\\b|mpox|monkeypox|zika"}, {"group": "Infectious Disease", "topic": "Organ-specific infection (sepsis, UTI, soft tissue)", "keywords": "sepsis|septic|bacteremia|septicemia|\\bBSI\\b|CRBSI|\\bUTI\\b|pyelonephritis|cystitis|cellulitis|abscess|osteomyelitis|pyomyositis|febrile|blood ?stream infection|PD.?related peritonitis"}, {"group": "Endocrinology & Metabolism", "topic": "Diabetes mellitus", "keywords": "diabetes|\\bT2DM\\b|(?<!non )\\bDM\\b|hyperglycemia"}, {"group": "Endocrinology & Metabolism", "topic": "Acute complication of diabetes", "keywords": "\\bDKA\\b|\\bHHS\\b|\\bHSS\\b|ketoacidosis|hyperosmolar|hypoglyc"}, {"group": "Endocrinology & Metabolism", "topic": "Hyperthyroidism / hypothyroidism", "keywords": "thyroid|thyrotox|graves|myxedema|\\bTPP\\b|periodic paralysis"}, {"group": "Endocrinology & Metabolism", "topic": "Thyroid nodule", "keywords": "thyroid nodule"}, {"group": "Endocrinology & Metabolism", "topic": "Adrenal insufficiency", "keywords": "adrenal insufficiency|adrenal crisis"}, {"group": "Endocrinology & Metabolism", "topic": "Primary aldosteronism", "keywords": "aldosteron"}, {"group": "Endocrinology & Metabolism", "topic": "Hyperfunction of pituitary hormone", "keywords": "acromegaly|cushing|prolactinoma|pituitary adenoma|pituitary sdenoma"}, {"group": "Endocrinology & Metabolism", "topic": "Hypopituitarism", "keywords": "hypopituitar|pituitary apoplexy|sheehan"}, {"group": "Endocrinology & Metabolism", "topic": "Hypercalcemia / hypocalcemia", "keywords": "calcemia"}, {"group": "Endocrinology & Metabolism", "topic": "Obesity", "keywords": "obesity"}, {"group": "Rheumatology", "topic": "Systemic lupus erythematosus", "keywords": "\\bSLE\\b|lupus"}, {"group": "Rheumatology", "topic": "Progressive systemic sclerosis", "keywords": "systemic sclerosis|scleroderma"}, {"group": "Rheumatology", "topic": "Crystal induced arthritis", "keywords": "gout|pseudogout|crystal|CPPD"}, {"group": "Rheumatology", "topic": "Rheumatoid arthritis", "keywords": "rheumatoid"}, {"group": "Rheumatology", "topic": "Myositis", "keywords": "(?<![a-z])myositis(?<!viral myositis)|dermatomyositis|polymyositis"}, {"group": "Rheumatology", "topic": "Spondyloarthropathy", "keywords": "spondyloarth|ankylosing"}, {"group": "Rheumatology", "topic": "Vasculitic syndrome", "keywords": "vasculitis|ANCA|polyarteritis|takayasu|giant cell arteritis|polyangiitis|\\bGPA\\b|\\bEGPA\\b|\\bMPA\\b"}, {"group": "Immunology & Allergy", "topic": "Immunodeficiency disease", "keywords": "immunodeficien|hypogammaglob"}, {"group": "Immunology & Allergy", "topic": "Stevens-Johnson syndrome", "keywords": "stevens|\\bSJS\\b|\\bTEN\\b"}, {"group": "Immunology & Allergy", "topic": "Urticaria / anaphylaxis", "keywords": "urticaria|angioedema|anaphyla"}, {"group": "Immunology & Allergy", "topic": "Generalized skin eruption due to drugs", "keywords": "drug eruption|\\bDRESS\\b|exanthem"}, {"group": "Oncology", "topic": "Malignant neoplasm of stomach, colon or rectum", "keywords": "colon|rectum|rectal|gastric cancer|stomach|colorectal"}, {"group": "Oncology", "topic": "Malignant neoplasm of liver (HCC, cholangiocarcinoma)", "keywords": "\\bHCC\\b|hepatocellular|cholangiocarcinoma"}, {"group": "Oncology", "topic": "Malignant neoplasm of lung", "keywords": "lung mass|lung cancer|NSCLC|SCLC"}, {"group": "Oncology", "topic": "Malignant neoplasm of breast", "keywords": "breast"}, {"group": "Oncology", "topic": "Secondary malignancy (lung, brain, peritoneum, bone, liver)", "keywords": "metasta|malignant pleural|carcinomatosis|brain met|SVC syndrome|cord compression|pancreatic mass|malignancy"}, {"group": "Oncology", "topic": "Antineoplastic drug adverse effects", "keywords": "chemotherapy|tumor lysis|\\bTLS\\b|febrile neutropenia|radiation"}, {"group": "Dermatology", "topic": "Common dermatologic infection", "keywords": "zoster|herpes|scabies|tinea"}, {"group": "Dermatology", "topic": "Cutaneous adverse drug reaction", "keywords": "fixed drug|bullous|drug reaction"}, {"group": "Critical care medicine", "topic": "Acute respiratory distress syndrome", "keywords": "ARDS"}, {"group": "Critical care medicine", "topic": "Abdominal compartment syndrome", "keywords": "compartment syndrome"}, {"group": "Critical care medicine", "topic": "Shock", "keywords": "shock|vasoplegia"}, {"group": "Critical care medicine", "topic": "Cardiac arrest", "keywords": "cardiac arrest|\\bCPR\\b|ROSC"}, {"group": "Clinical nutrition", "topic": "Protein-energy malnutrition / refeeding", "keywords": "malnutrition|cachexia|refeeding"}, {"group": "Clinical nutrition", "topic": "Micronutrient abnormalities", "keywords": "vitamin|thiamine|wernicke|magnes|phosphat|zinc"}, {"group": "Geriatrics", "topic": "Delirium", "keywords": "delirium|confusion"}, {"group": "Geriatrics", "topic": "Depression in older person", "keywords": "depression"}, {"group": "Toxicology & clinical pharmacology", "topic": "Psychiatric drug poisoning", "keywords": "neuroleptic malignant|\\bNMS\\b|lithium|antidepressant|serotonin|clonazepam|lorazepam|diazepam|alprazolam|benzodiazepine"}, {"group": "Toxicology & clinical pharmacology", "topic": "Pesticide poisoning", "keywords": "organophosph|carbamate|paraquat|glyphosate|pesticide"}, {"group": "Toxicology & clinical pharmacology", "topic": "Natural toxin poisoning", "keywords": "snake|mushroom|bite|envenom"}, {"group": "Toxicology & clinical pharmacology", "topic": "Industrial poisoning", "keywords": "carbon monoxide|cyanide|methanol"}, {"group": "Toxicology & clinical pharmacology", "topic": "Clinical pharmacology and adverse drug event", "keywords": "drug.induced|adverse drug|\\bMALA\\b|metformin|DOAC|warfarin|herbal|drug omission"}, {"group": "Toxicology & clinical pharmacology", "topic": "Drug of abuse poisoning / withdrawal", "keywords": "alcohol withdrawal|methamphetamine|opioid|intoxication"}, {"group": "Toxicology & clinical pharmacology", "topic": "Analgesic or cardiovascular drug poisoning", "keywords": "paracetamol|acetaminophen|digoxin|beta.?blocker|calcium channel blocker|salicylate"}, {"group": "Ambulatory medicine", "topic": "Medical consultation in pregnancy", "keywords": "pregnan|peripartum|postpartum|eclampsia"}, {"group": "Emergency medicine", "topic": "Hypertensive crisis", "keywords": "hypertensive (emergency|urgency|crisis)|HT emergency|HT urgency"}, {"group": "Emergency medicine", "topic": "Alteration of consciousness", "keywords": "alteration of conscious|coma\\b|encephalopathy|\\bAOC\\b|altered mental|conciousness"}, {"group": "Emergency medicine", "topic": "Acute abdomen", "keywords": "acute abdomen|perforat|bowel obstruction|mesenteric|ischemic bowel"}, {"group": "Hospital medicine", "topic": "Nosocomial infection", "keywords": "\\bHAP\\b|\\bVAP\\b|CRBSI|CLABSI|CAUTI|nosocomial|hospital.acquired|HD associated|cath\\w*.related|blood ?stream infection|exit site"}, {"group": "Palliative care", "topic": "Palliative care", "keywords": "palliative|end of life"}];</script>
@@ -711,40 +768,17 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     },
   });
 
-  dash.calc('services', {
-    inputs: ['cases', 'tos'],
-    title: 'Top Consult Service',
-    description: 'For each unit: cases that consulted it or whose underlying disease matches that unit (by the same TOS keywords used for diagnoses), counted once per unit; how many were presented at AR, and the share presented.',
-    fn: (allCases, tos) => {
-      const p = dash.params(); let yr = String(p.year || ''), mo = String(p.month || '');
-      if (mo.length === 7) { yr = mo.slice(0, 4); mo = mo.slice(5); }
-      const cases = allCases.filter((c) => (!yr || c.ar_date.slice(0, 4) === yr) && (!mo || c.ar_date.slice(5, 7) === mo));
-      const UNIT = { 'Cardiology': 'Cardiology', 'Pulmonary system': 'Pulmonology', 'Nephrology': 'Nephrology', 'Gastroenterology & Hepatology': 'Gastroenterology and hepatology', 'Neurology': 'Neurology', 'Hematology': 'Hematology', 'Infectious Disease': 'Infectious diseases', 'Endocrinology & Metabolism': 'Endocrinology', 'Rheumatology': 'Rheumatology', 'Oncology': 'Oncology', 'Dermatology': 'Dermatology', 'Critical care medicine': 'Critical care', 'Clinical nutrition': 'Nutrition', 'Toxicology & clinical pharmacology': 'Toxicology' };
-      const rules = tos.filter((r) => UNIT[r.group]).map((r) => ({ unit: UNIT[r.group], re: new RegExp(r.keywords, 'i') }));
-      const m = new Map();
-      for (const c of cases) {
-        const units = new Set(c.consult.split(',').map((x) => x.trim()).filter(Boolean));
-        for (const r of rules) if (r.re.test(c.underlying)) units.add(r.unit);
-        for (const s of units) {
-          const e = m.get(s) || { service: s, submitted: 0, presented: 0 };
-          e.submitted++; e.presented += c.presented;
-          m.set(s, e);
-        }
-      }
-      return [...m.values()].map((e) => ({ ...e, rate: e.presented / e.submitted }))
-        .sort((a, b) => b.presented - a.presented || b.submitted - a.submitted);
-    },
-  });
-
+  window.AR.tidyWard = (w) => String(w || '').replace(/^Med\s*/i, 'ฉก ').replace(/^(ฉก|สก)\s*/, '$1 ').replace(/\s+/g, ' ').trim() || 'Not given';
+  window.AR.wardTab = 'adm';
   dash.calc('wards', {
     inputs: ['cases'],
-    title: 'Top Admission Ward',
+    title: 'Wards',
     description: 'Ward names tidied (Med → ฉก, spacing made consistent), then for each ward: cases submitted, cases presented at AR and the share presented.',
     fn: (allCases) => {
       const p = dash.params(); let yr = String(p.year || ''), mo = String(p.month || '');
       if (mo.length === 7) { yr = mo.slice(0, 4); mo = mo.slice(5); }
       const cases = allCases.filter((c) => (!yr || c.ar_date.slice(0, 4) === yr) && (!mo || c.ar_date.slice(5, 7) === mo));
-      const tidy = (w) => w.replace(/^Med\s*/i, 'ฉก ').replace(/^(ฉก|สก)\s*/, '$1 ').replace(/\s+/g, ' ').trim() || 'Not given';
+      const tidy = window.AR.tidyWard;
       const m = new Map();
       for (const c of cases) {
         const w = tidy(c.ward);
@@ -968,7 +1002,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     if (g.status !== 'ok') { failMsg(el, g.status, 'This list'); return; }
     if (!g.data.length) { el.append(mk('div', 'ar-muted', 'No cases in this period.')); return; }
     const max = d3.max(g.data, (r) => r.presented) || 1;
-    const shown = window.AR.more.casetypes ? g.data : g.data.slice(0, 5);
+    const shown = g.data;
     shown.forEach((r, i) => {
       const det = mk('details');
       det.open = window.AR.openGroups.has(r.group);
@@ -979,21 +1013,33 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
       const v = mk('span', 'ar-li-v');
       v.append(mark(mk('b', null, r.presented), 'tos_groups', 'presented', w));
       const sm = mk('small'); sm.append('of ', mark(mk('span', null, r.submitted), 'tos_groups', 'submitted', w), ' · ', mark(mk('span', null, pct(r.rate)), 'tos_groups', 'rate', w)); v.append(sm);
-      sum.append(mk('span', 'ar-rank' + (i < 3 && r.presented > 0 ? ' r' + (i + 1) : ''), i + 1), mark(mk('span', 'ar-li-name', r.group), 'tos_groups', 'group', w), track, v, mk('span', 'ar-chev', '▾'));
+      const nm = mark(mk('span', 'ar-li-name', r.group), 'tos_groups', 'group', w);
+      if (t.status === 'ok' && r.group !== 'Unclassified') {
+        const all = t.data.filter((x) => x.group === r.group), cov = all.filter((x) => x.presented > 0).length;
+        if (all.length) nm.append(mk('small', 'ar-cov' + (cov === all.length ? ' is-full' : ''), cov + '/' + all.length + ' topics'));
+      }
+      sum.append(mk('span', 'ar-rank' + (i < 3 && r.presented > 0 ? ' r' + (i + 1) : ''), i + 1), nm, track, v, mk('span', 'ar-chev', '▾'));
       det.append(sum);
       const body = mk('div', 'ar-topics');
-      const topics = t.status === 'ok' ? t.data.filter((x) => x.group === r.group && x.submitted > 0).sort((a, b) => b.presented - a.presented || b.submitted - a.submitted) : [];
+      const topics = t.status === 'ok' ? t.data.filter((x) => x.group === r.group).sort((a, b) => b.presented - a.presented || b.submitted - a.submitted) : [];
       if (r.group === 'Unclassified') {
         body.append(mk('div', 'ar-muted', 'Diagnoses that match no TOS topic.'));
         const ul = mk('ul', 'ar-recent ar-topic-cases');
         for (const c of topicCases(null)) ul.append(caseDrop(c, { badge: true }));
         body.append(ul);
       }
-      else if (!topics.length) body.append(mk('div', 'ar-muted', t.status === 'ok' ? 'No topic matched a case.' : '—'));
+      else if (!topics.length) body.append(mk('div', 'ar-muted', '—'));
       const tmax = d3.max(topics, (x) => x.presented) || 1;
       for (const x of topics) {
         const tw = 'topic=' + pctEnc(x.topic);
-        const tdet = mk('details', 'ar-topic-d');
+        if (!x.submitted) {
+          const none = mk('div', 'ar-topic is-gap is-none');
+          const nn = mark(mk('span', null, x.topic), 'tos_topics', 'topic', tw); nn.append(' ', mk('span', 'ar-gap-tag', 'not presented'));
+          none.append(nn, mk('div', 'ar-bar-track'), mk('span', 'ar-li-v', 'no case'));
+          body.append(none);
+          continue;
+        }
+        const tdet = mk('details', 'ar-topic-d' + (x.presented ? '' : ' is-gap'));
         const tkey = r.group + '|' + x.topic;
         tdet.open = window.AR.openTopics.has(tkey);
         const row = mk('summary', 'ar-topic');
@@ -1001,7 +1047,9 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
         const tv = mk('span', 'ar-li-v');
         tv.append(mark(mk('b', null, x.presented), 'tos_topics', 'presented', tw));
         const ts = mk('small'); ts.append('of ', mark(mk('span', null, x.submitted), 'tos_topics', 'submitted', tw)); tv.append(ts);
-        row.append(mark(mk('span', null, x.topic), 'tos_topics', 'topic', tw), tt, tv);
+        const tn = mark(mk('span', null, x.topic), 'tos_topics', 'topic', tw);
+        if (!x.presented) tn.append(' ', mk('span', 'ar-gap-tag', 'not presented'));
+        row.append(tn, tt, tv);
         tdet.append(row);
         const ul = mk('ul', 'ar-recent ar-topic-cases');
         const fill = () => { if (ul.childElementCount) return; for (const c of topicCases(x.group, x.topic)) ul.append(caseDrop(c, { badge: true })); };
@@ -1013,45 +1061,67 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
       det.append(body);
       el.append(det);
     });
-    if (g.data.length > 5) { const m = mk('div', 'ar-more'); m.append(moreBtn('casetypes', g.data.length, ['casetypes'])); el.append(m); }
   });
-  barList('services', 'services', 'service');
-  barList('wards', 'wards', 'ward');
+  window.AR.openWards = new Set();
+  const wardRows = (data) => window.AR.wardTab === 'adm'
+    ? data.slice().sort((a, b) => b.submitted - a.submitted || b.presented - a.presented)
+    : data.slice().sort((a, b) => b.presented - a.presented || b.submitted - a.submitted);
+  window.AR.wardRows = wardRows;
+  const wardCases = (ward) => {
+    const d = dash.data('cases');
+    if (d.status !== 'ok') return [];
+    return d.data.filter((c) => window.AR.inPeriod(c.ar_date) && window.AR.tidyWard(c.ward) === ward)
+      .sort((a, b) => b.presented - a.presented || b.ar_date.localeCompare(a.ar_date));
+  };
+  dash.draw('wards', (el) => {
+    const s = dash.data('wards');
+    el.replaceChildren();
+    if (s.status !== 'ok') { failMsg(el, s.status, 'This list'); return; }
+    if (!s.data.length) { el.append(mk('div', 'ar-muted', 'No cases in this period.')); return; }
+    const adm = window.AR.wardTab === 'adm';
+    const rows = wardRows(s.data);
+    const val = (r) => (adm ? r.submitted : r.presented);
+    const max = d3.max(rows, val) || 1;
+    rows.forEach((r, i) => {
+      const det = mk('details');
+      det.open = window.AR.openWards.has(r.ward);
+      const w = 'ward=' + pctEnc(r.ward);
+      const sum = mk('summary', 'ar-li');
+      const track = mk('div', 'ar-bar-track'); const fill = mk('div', 'ar-bar-fill' + (adm ? ' is-adm' : '')); fill.style.width = (val(r) / max * 100) + '%'; track.append(fill);
+      const v = mk('span', 'ar-li-v');
+      if (adm) {
+        v.append(mark(mk('b', null, r.submitted), 'wards', 'submitted', w));
+        const sm = mk('small'); sm.append(mark(mk('span', null, r.presented), 'wards', 'presented', w), ' AR · ', mark(mk('span', null, pct(r.rate)), 'wards', 'rate', w)); v.append(sm);
+      } else {
+        v.append(mark(mk('b', null, r.presented), 'wards', 'presented', w));
+        const sm = mk('small'); sm.append('of ', mark(mk('span', null, r.submitted), 'wards', 'submitted', w), ' · ', mark(mk('span', null, pct(r.rate)), 'wards', 'rate', w)); v.append(sm);
+      }
+      sum.append(mk('span', 'ar-rank' + (i < 3 && val(r) > 0 ? ' r' + (i + 1) : ''), i + 1), mark(mk('span', 'ar-li-name', r.ward), 'wards', 'ward', w), track, v, mk('span', 'ar-chev', '\u25BE'));
+      det.append(sum);
+      const body = mk('div', 'ar-topics');
+      const ul = mk('ul', 'ar-recent ar-topic-cases');
+      const fillList = () => { if (ul.childElementCount) return; const list = wardCases(r.ward); if (!list.length) ul.append(mk('li', 'ar-muted', 'No cases.')); for (const c of list) ul.append(caseDrop(c, { badge: true })); };
+      det.addEventListener('toggle', () => { if (det.open) { window.AR.openWards.add(r.ward); fillList(); } else window.AR.openWards.delete(r.ward); });
+      if (det.open) fillList();
+      body.append(ul); det.append(body); el.append(det);
+    });
+  });
 
   dash.draw('gapcount', (el) => {
     const t = dash.data('tos_topics');
     if (t.status !== 'ok') { el.textContent = '—'; return; }
     const covered = t.data.filter((r) => r.presented > 0).length;
-    el.textContent = covered + ' of ' + t.data.length + ' topics covered';
+    el.textContent = covered + ' of ' + t.data.length + ' TOS topics presented at AR';
   });
-  dash.draw('gaps', (tb) => {
-    const t = dash.data('tos_topics');
-    tb.replaceChildren();
-    const msg = (text, cls) => { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 3; td.className = cls; td.textContent = text; };
-    if (t.status !== 'ok') { msg(t.status === 'error' ? 'The topic list could not be loaded. Tap Refresh from sheet to try again.' : '—', t.status === 'error' ? 'ar-err' : 'ar-muted'); return; }
-    const gaps = t.data.filter((r) => r.presented === 0);
-    if (!gaps.length) { msg('Every TOS topic has been presented at least once.', 'ar-muted'); return; }
-    const rows = window.AR.more.gaps ? gaps : gaps.slice(0, 10);
-    let last = null;
-    for (const r of rows) {
-      const tr = tb.insertRow();
-      tr.setAttribute('data-key', pctEnc(r.topic));
-      if (r.group !== last) tr.className = 'ar-gstart';
-      tr.insertCell().textContent = r.group !== last ? r.group : '';
-      tr.insertCell().textContent = r.topic;
-      const n = tr.insertCell(); n.className = 'num' + (r.submitted ? '' : ' ar-nil'); n.textContent = r.submitted;
-      last = r.group;
-    }
-  });
-  dash.draw('gaps-more', (box) => {
-    const t = dash.data('tos_topics');
-    box.replaceChildren();
-    if (t.status !== 'ok') return;
-    const n = t.data.filter((r) => r.presented === 0).length;
-    if (n > 10) box.append(moreBtn('gaps', n, ['gaps', 'gaps-more'], 'Show first 10'));
-  });
-
-  const caseItem = (c) => {
+  const hlInto = (el, text, q) => {
+    if (!q) return;
+    const s = String(text ?? ''), lo = s.toLowerCase();
+    if (!lo.includes(q)) return;
+    el.replaceChildren(); let i = 0, j;
+    while ((j = lo.indexOf(q, i)) !== -1) { if (j > i) el.append(s.slice(i, j)); el.append(mk('mark', 'ar-hl', s.slice(j, j + q.length))); i = j + q.length; }
+    if (i < s.length) el.append(s.slice(i));
+  };
+  const caseItem = (c, q) => {
     const li = mk('li');
     const dt = new Date(c.ar_date + 'T00:00:00Z');
     const box = mk('div', 'ar-date');
@@ -1059,7 +1129,13 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const body = mk('div'); body.style.minWidth = '0';
     const dx = mark(mk('div', 'ar-dx', c.diagnosis), 'cases', 'diagnosis', 'timestamp=' + pctEnc(c.timestamp));
     const meta = mk('div', 'ar-meta', c.ward + ' · R3 ' + c.r3 + (c.r2 ? ' · R2 ' + c.r2 : '') + (c.r1 ? ' · R1 ' + c.r1 : ''));
-    body.append(dx, meta); li.append(box, body);
+    body.append(dx, meta);
+    if (q) {
+      hlInto(dx, c.diagnosis, q); hlInto(meta, meta.textContent, q);
+      const hidden = [['Underlying', c.underlying], ['Clinical presentation', c.presentation], ['Consultation', c.consult]].filter(([, v]) => String(v || '').toLowerCase().includes(q)).map(([k]) => k);
+      if (hidden.length && !String(c.diagnosis).toLowerCase().includes(q) && !meta.textContent.toLowerCase().includes(q)) body.append(mk('div', 'ar-meta ar-hit', 'Match in ' + hidden.join(', ')));
+    }
+    li.append(box, body);
     return li;
   };
 
@@ -1082,7 +1158,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     det.open = window.AR.openCases.has(c.timestamp);
     det.addEventListener('toggle', () => { if (det.open) window.AR.openCases.add(c.timestamp); else window.AR.openCases.delete(c.timestamp); });
     const sum = mk('summary');
-    const row = caseItem(c);
+    const row = caseItem(c, opts.q);
     if (opts.badge && c.presented === 1) { const dx = row.querySelector('.ar-dx'); if (dx) dx.prepend(mk('span', 'ar-badge', 'AR')); }
     sum.append(...row.childNodes, mk('span', 'ar-chev', '\u25BE'));
     det.append(sum);
@@ -1163,23 +1239,36 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   dash.draw('arc-group', (sel) => {
     const d = dash.data('cases');
     const groups = d.status === 'ok' ? [...new Set(d.data.flatMap(unitsOf))].sort() : [];
-    sel.replaceChildren(new Option('All units (consult + U/D)', ''), ...groups.map((x) => new Option(x, x)));
+    sel.replaceChildren(new Option('All units', ''), ...groups.map((x) => new Option(x, x)));
     sel.value = groups.includes(window.AR.arcGroup) ? window.AR.arcGroup : '';
-    sel.onchange = () => { window.AR.arcGroup = sel.value; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); };
+    sel.onchange = () => { window.AR.arcGroup = sel.value; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); dash.draw('arc-status'); };
   });
   window.AR.arcStatus = 'ar';
-  const arcPicks = () => {
+  const arcPicks = (status) => {
     const d = dash.data('cases');
     if (d.status !== 'ok') return [];
-    const grp = window.AR.arcGroup, all = window.AR.arcStatus === 'all';
+    const grp = window.AR.arcGroup, all = (status || window.AR.arcStatus) === 'all';
     const q = (window.AR.arcQ || '').trim().toLowerCase();
     const hit = (c) => !q || [c.diagnosis, c.underlying, c.presentation, c.ward, c.consult, c.r1, c.r2, c.r3].some((v) => String(v || '').toLowerCase().includes(q));
     return d.data.filter((c) => (all || c.presented === 1) && window.AR.inPeriod(c.ar_date) && (!grp || unitsOf(c).includes(grp)) && hit(c));
   };
+  dash.draw('arc-status', (grp) => {
+    const d = dash.data('cases'); const ok = d.status === 'ok';
+    const n = { ar: ok ? arcPicks('ar').length : null, all: ok ? arcPicks('all').length : null };
+    for (const b of grp.querySelectorAll('[data-status]')) {
+      const s = b.getAttribute('data-status'); const on = s === window.AR.arcStatus;
+      b.replaceChildren(s === 'ar' ? 'AR' : 'All'); if (n[s] != null) b.append(mk('b', null, n[s]));
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', (s === 'ar' ? 'AR presented' : 'All submitted') + (n[s] != null ? ', ' + n[s] + ' cases' : ''));
+      b.onclick = () => { if (window.AR.arcStatus === s) return; window.AR.arcStatus = s; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); dash.draw('arc-status'); };
+    }
+  });
   dash.draw('arc-count', (el) => {
     const d = dash.data('cases');
     if (d.status !== 'ok') { el.textContent = '—'; return; }
     const p = arcPicks(), ar = p.filter((c) => c.presented === 1).length;
+    const q = (window.AR.arcQ || '').trim();
+    if (q) { el.textContent = (window.AR.arcStatus === 'all' ? p.length + (p.length === 1 ? ' case matches' : ' cases match') + ' \u201C' + q + '\u201D (' + ar + ' presented at AR).' : ar + (ar === 1 ? ' AR case matches' : ' AR cases match') + ' \u201C' + q + '\u201D.') + (p.length ? ' Tap a case to see its details.' : ''); return; }
     el.textContent = window.AR.arcStatus === 'all'
       ? p.length + ' cases submitted, ' + ar + ' presented at AR (marked AR). Tap a case to see its details.'
       : ar + ' cases presented at AR. Tap a case to see its details.';
@@ -1192,17 +1281,19 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     if (!picks.length) { el.append(mk('div', 'ar-muted', window.AR.arcStatus === 'all' ? 'No submitted case matches this unit and search.' : 'No AR case matches this unit and search.')); return; }
     const days = [...d3.group(picks, (c) => c.ar_date)].sort((a, b) => b[0].localeCompare(a[0]));
     const shown = window.AR.more.arcases ? days : days.slice(0, 5);
+    const q = (window.AR.arcQ || '').trim().toLowerCase();
     shown.forEach(([date, list]) => {
       const ul = mk('ul', 'ar-recent ar-dayblock');
       const all = window.AR.arcStatus === 'all';
-      for (const c of (all ? list.slice().sort((a, b) => b.presented - a.presented) : list)) ul.append(caseDrop(c, { badge: all }));
+      for (const c of (all ? list.slice().sort((a, b) => b.presented - a.presented) : list)) ul.append(caseDrop(c, { badge: all, q }));
       el.append(ul);
     });
     if (days.length > 5) { const m = mk('div', 'ar-more'); m.append(moreBtn('arcases', days.length + ' days', ['arcases'])); el.append(m); }
   });
 
-  // Dashboard tab: top 5 by AR presented for case group, resident, ward and consult unit.
+  // Dashboard tab: top 5 for case group, resident and ward.
   window.AR.dashRole = 'R3';
+  if (typeof Chart !== 'undefined') { Chart.defaults.font.family = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif'; }
   const SHORT = { 'Pulmonary system': 'Pulmo', 'Pulmonology': 'Pulmo', 'Infectious Disease': 'ID', 'Infectious diseases': 'ID',
     'Gastroenterology & Hepatology': 'GI', 'Gastroenterology and hepatology': 'GI', 'Nephrology': 'Nephro', 'Cardiology': 'Cardio',
     'Endocrinology & Metabolism': 'Endo', 'Endocrinology': 'Endo', 'Hematology': 'Heme', 'Neurology': 'Neuro', 'Oncology': 'Onco',
@@ -1210,63 +1301,116 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     'Immunology & Allergy': 'Immuno', 'Dermatology': 'Derm', 'Clinical nutrition': 'Nutrition', 'Emergency medicine': 'EM',
     'Hospital medicine': 'Hospital', 'Ambulatory medicine': 'Ambulatory', 'Palliative care': 'Palliative' };
   const shortName = (s) => SHORT[s] || s;
-  const top5 = (rows) => rows.slice().sort((a, b) => b.presented - a.presented || b.submitted - a.submitted).slice(0, 5);
-  const vTop = (name, getRows, labelKey, src, keyField, label) => dash.draw(name, {
-    mount: () => { const tip = mk('div', 'ar-tip'); tip.hidden = true; return { tip }; },
+  const top5 = (rows, adm) => rows.slice().sort(adm ? (a, b) => b.submitted - a.submitted || b.presented - a.presented : (a, b) => b.presented - a.presented || b.submitted - a.submitted).slice(0, 5);
+  // Dashboard charts drawn with Chart.js, coloured from the active theme.
+  const cssVar = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+  const hexRgb = (hx) => { const m = String(hx).replace('#', '').match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); return m ? m.slice(1).map((x) => parseInt(x, 16)) : [128, 128, 128]; };
+  const mixHex = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t))).join(',') + ')'; };
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const valueLabels = {
+    id: 'arValueLabels',
+    afterDatasetsDraw(chart, args, opts) {
+      const { ctx } = chart; const meta = chart.getDatasetMeta(0); const rows = opts.rows || [];
+      ctx.save(); ctx.textAlign = 'center';
+      meta.data.forEach((bar, i) => {
+        const r = rows[i]; if (!r) return;
+        ctx.fillStyle = opts.fg; ctx.font = '700 16px Inter, system-ui, sans-serif'; ctx.textBaseline = 'bottom';
+        ctx.fillText(String(opts.adm ? r.submitted : r.presented), bar.x, bar.y - 16);
+        ctx.fillStyle = opts.muted; ctx.font = '500 10.5px Inter, system-ui, sans-serif';
+        ctx.fillText(opts.adm ? r.presented + ' AR' : 'of ' + r.submitted, bar.x, bar.y - 4);
+      });
+      ctx.restore();
+    },
+  };
+  const vTop = (name, getRows, labelKey, src, keyField, label, isAdm) => dash.draw(name, {
+    mount: () => ({ chart: null, first: true }),
     update: (el, made) => {
       const res = getRows();
-      el.replaceChildren(made.tip);
+      if (made.chart) { made.chart.destroy(); made.chart = null; }
+      el.replaceChildren();
       if (res.status !== 'ok') { el.append(mk('div', res.status === 'error' ? 'ar-err' : 'ar-muted', res.status === 'error' ? 'The chart could not be loaded. Tap Refresh from sheet to try again.' : 'Loading…')); return; }
-      const rows = top5(res.rows);
+      if (typeof Chart === 'undefined') { el.append(mk('div', 'ar-err', 'The chart library could not be loaded. Check the internet connection and tap Refresh from sheet.')); return; }
+      const adm = !!(isAdm && isAdm());
+      const val = (r) => (adm ? r.submitted : r.presented);
+      const rows = top5(res.rows, adm);
       if (!rows.length) { el.append(mk('div', 'ar-muted', 'No cases yet.')); return; }
-      const W = Math.max(240, el.clientWidth || 300), plotH = 150, top = 22, labH = 38;
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('width', '100%'); svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', label + ', top 5 by AR presented: ' + rows.map((r) => r[labelKey] + ' ' + r.presented).join(', '));
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (top + plotH + labH)); svg.setAttribute('height', top + plotH + labH);
-      el.append(svg);
-      const s = d3.select(svg);
-      const x = d3.scaleBand().domain(rows.map((r) => r[labelKey])).range([0, W]).padding(0.28);
-      const max = d3.max(rows, (r) => r.presented) || 1;
-      const y = d3.scaleLinear().domain([0, max]).range([plotH, 0]);
-      s.append('line').attr('x1', 0).attr('x2', W).attr('y1', top + plotH + 0.5).attr('y2', top + plotH + 0.5).style('stroke', 'var(--ar-line)');
-      const g = s.selectAll('g.ar-vb').data(rows).join('g').attr('class', 'ar-vb').attr('transform', (d) => 'translate(' + x(d[labelKey]) + ',' + top + ')');
-      g.append('rect').attr('x', -x.step() * 0.14).attr('y', -top).attr('width', x.step()).attr('height', top + plotH + labH).style('fill', 'transparent');
-      g.append('rect').attr('class', 'ar-vb-bar').attr('y', (d) => y(d.presented)).attr('width', x.bandwidth()).attr('height', (d) => Math.max(1, plotH - y(d.presented))).attr('rx', 4).style('fill', 'var(--ar-accent)');
-      g.append('text').attr('class', 'ar-ch-val ar-ch-p').attr('x', x.bandwidth() / 2).attr('y', (d) => y(d.presented) - 6).attr('text-anchor', 'middle')
-        .attr('data-source', src).attr('data-field', 'presented').attr('data-where', (d) => keyField + '=' + pctEnc(d[labelKey])).text((d) => d.presented);
-      // label under each bar, wrapped to at most two lines of the bar's slot width
-      g.each(function (d) {
-        const t = d3.select(this).append('text').attr('class', 'ar-ch-label ar-vt-label').attr('text-anchor', 'middle');
-        const maxW = x.step() - 2, words = String(shortName(d[labelKey])).split(/\s+/);
-        const lines = []; let cur = '';
-        const fits = (str) => { t.text(str); return t.node().getComputedTextLength() <= maxW; };
-        for (const w of words) { const next = cur ? cur + ' ' + w : w; if (!cur || fits(next)) cur = next; else { lines.push(cur); cur = w; } }
-        if (cur) lines.push(cur);
-        let shown = lines.slice(0, 2);
-        if (lines.length > 2) shown[1] = shown[1] + '…';
-        shown = shown.map((ln) => { let v = ln; while (v.length > 2 && !fits(v)) v = v.slice(0, -2) + '…'; return v; });
-        t.text(null);
-        shown.forEach((ln, i) => t.append('tspan').attr('x', x.bandwidth() / 2).attr('y', plotH + 15 + i * 13).text(ln));
+      const lead = mk('p', 'dv-lead');
+      lead.append('Leader: ', mark(mk('b', null, shortName(rows[0][labelKey])), src, keyField, keyField + '=' + pctEnc(rows[0][labelKey])), ' · ' + (adm ? rows[0].submitted + ' admissions' : rows[0].presented + ' presented'));
+      const box = mk('div', 'cj-box');
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', label + (adm ? ', top 5 by admissions: ' : ', top 5 by AR presented: ') + rows.map((r) => r[labelKey] + ' ' + r.presented + ' of ' + r.submitted).join(', '));
+      box.append(canvas);
+      el.append(lead, box);
+      const ar = el.closest('.ar') || document.body;
+      const C = { acc: cssVar(ar, '--ar-accent'), panel: cssVar(ar, '--ar-panel'), fg: cssVar(ar, '--ar-fg'), muted: cssVar(ar, '--ar-muted'), line: cssVar(ar, '--ar-line') };
+      const shade = [1, 0.9, 0.8, 0.7, 0.62].map((t) => mixHex(C.acc, C.panel, t));
+      const animate = made.first && !reduceMotion();
+      made.first = false;
+      made.chart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: rows.map((r, i) => [(i + 1) + '. ' + shortName(r[labelKey]), adm ? 'AR ' + pct(r.rate) : pct(r.rate)]),
+          datasets: [{
+            data: rows.map(val),
+            backgroundColor: (c) => {
+              const base = shade[c.dataIndex] || C.acc; const area = c.chart.chartArea;
+              if (!area) return base;
+              const g = c.chart.ctx.createLinearGradient(0, area.bottom, 0, area.top);
+              g.addColorStop(0, mixHex(C.acc, C.panel, [0.7, 0.62, 0.55, 0.48, 0.42][c.dataIndex] || 0.5));
+              g.addColorStop(1, base);
+              return g;
+            },
+            hoverBackgroundColor: C.fg,
+            borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
+            borderSkipped: false,
+            maxBarThickness: 56,
+            categoryPercentage: 0.72,
+            barPercentage: 0.9,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: animate ? { duration: 650, easing: 'easeOutCubic' } : false,
+          layout: { padding: { top: 38, left: 2, right: 2 } },
+          scales: {
+            x: { grid: { display: false }, border: { color: C.line }, ticks: { color: C.fg, font: { size: 11.5, weight: '600', family: 'Inter, system-ui, sans-serif' }, maxRotation: 0, autoSkip: false } },
+            y: { beginAtZero: true, max: Math.max(val(rows[0]) + 1, Math.ceil(val(rows[0]) * 1.12)), border: { display: false }, grid: { color: C.line }, ticks: { color: C.muted, precision: 0, maxTicksLimit: 5, font: { size: 10.5 } } },
+          },
+          plugins: {
+            legend: { display: false },
+            arValueLabels: { rows, adm, fg: C.fg, muted: C.muted },
+            tooltip: {
+              backgroundColor: cssVar(ar, '--ar-panel-2'), titleColor: C.fg, bodyColor: C.fg, borderColor: C.line, borderWidth: 1, padding: 10, displayColors: false,
+              callbacks: {
+                title: (items) => rows[items[0].dataIndex][labelKey],
+                label: (item) => { const r = rows[item.dataIndex]; return adm ? r.submitted + ' admissions · ' + r.presented + ' AR presented (' + pct(r.rate) + ')' : r.presented + ' presented of ' + r.submitted + ' submitted (' + pct(r.rate) + ')'; },
+              },
+            },
+          },
+        },
+        plugins: [valueLabels],
       });
-      g.attr('tabindex', 0).on('mouseenter click focus', (ev, d) => {
-        made.tip.textContent = d[labelKey] + ': ' + d.presented + ' presented of ' + d.submitted + ' (' + pct(d.rate) + ')';
-        made.tip.hidden = false;
-        made.tip.style.top = Math.max(0, top + y(d.presented) - made.tip.offsetHeight - 12) + 'px';
-        made.tip.style.left = Math.min(Math.max(0, el.clientWidth - made.tip.offsetWidth), Math.max(0, x(d[labelKey]) - 20)) + 'px';
-      }).on('pointerleave blur', (ev) => { if (ev.type === 'blur' || ev.pointerType === 'mouse') made.tip.hidden = true; });
     },
   });
   const okRows = (id, f) => { const r = dash.data(id); return { status: r.status, rows: r.status === 'ok' ? (f ? r.data.filter(f) : r.data) : [] }; };
   vTop('dash-case', () => okRows('tos_groups', (r) => r.group !== 'Unclassified'), 'group', 'tos_groups', 'group', 'Case subspecialties');
   vTop('dash-res', () => okRows('leaderboard', (r) => r.role === window.AR.dashRole), 'name', 'leaderboard', 'name', 'Residents');
-  vTop('dash-ward', () => okRows('wards'), 'ward', 'wards', 'ward', 'Wards');
-  vTop('dash-consult', () => okRows('services'), 'service', 'services', 'service', 'Consult units');
+  vTop('dash-ward', () => okRows('wards'), 'ward', 'wards', 'ward', 'Wards', () => window.AR.wardMetric === 'adm');
+  window.AR.wardMetric = 'ar';
+  for (const btn of document.querySelectorAll('.ar-wmetric .ar-vtab')) {
+    btn.addEventListener('click', () => {
+      window.AR.wardTab = btn.getAttribute('data-wm');
+      for (const b of btn.parentElement.querySelectorAll('.ar-vtab')) { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      dash.draw('wards'); dash.draw('wards-chart');
+    });
+  }
   for (const btn of document.querySelectorAll('.ar-dtab')) {
     btn.addEventListener('click', () => {
-      window.AR.dashRole = btn.getAttribute('data-role');
-      for (const b of document.querySelectorAll('.ar-dtab')) { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-      dash.draw('dash-res');
+      const ward = btn.hasAttribute('data-metric');
+      if (ward) window.AR.wardMetric = btn.getAttribute('data-metric'); else window.AR.dashRole = btn.getAttribute('data-role');
+      for (const b of btn.parentElement.querySelectorAll('.ar-dtab')) { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      dash.draw(ward ? 'dash-ward' : 'dash-res');
     });
   }
 
@@ -1329,7 +1473,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const l = dash.data('leaderboard');
     return { status: l.status, rows: l.status === 'ok' ? resSorted(l.data.filter((r) => r.role === window.AR.role && (!window.AR.q.trim() || r.name.toLowerCase().includes(window.AR.q.trim().toLowerCase())))) : [] };
   }, 'name', 'leaderboard', (d) => 'role=' + d.role + '&name=' + pctEnc(d.name), 'Top Resident');
-  // Top Ward chart view: two vertical bar charts (presented at AR, all admitted).
+  // Ward chart view: one vertical bar chart, admitted or presented at AR (toggle).
   dash.draw('wards-chart', {
     mount: (el) => { const tip = mk('div', 'ar-tip'); tip.hidden = true; return { tip }; },
     update: (el, made) => {
@@ -1339,8 +1483,9 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
       if (!w.data.length) { el.append(mk('div', 'ar-muted', 'No cases in this period.')); return; }
       const W = Math.max(260, el.clientWidth || 320), plotH = 170, top = 20;
       const svgNS = 'http://www.w3.org/2000/svg';
-      for (const [field, title, color] of [['presented', 'Presented at AR', 'var(--ar-accent)'], ['submitted', 'Admitted (all submitted)', 'var(--ar-chart-2)']]) {
-        const rows = w.data.filter((r) => r[field] > 0).slice().sort((a, b) => b[field] - a[field]);
+      const adm = window.AR.wardTab === 'adm';
+      for (const [field, title, color] of [adm ? ['submitted', 'Admitted (all submitted)', 'var(--ar-chart-2)'] : ['presented', 'Presented at AR', 'var(--ar-accent)']]) {
+        const rows = window.AR.wardRows(w.data.filter((r) => r[field] > 0));
         const total = d3.sum(rows, (r) => r[field]);
         const block = mk('div', 'ar-vblock');
         const head = mk('h3', 'ar-sub');
@@ -1384,7 +1529,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     },
   });
 
-  for (const grp of document.querySelectorAll('.ar-vtabs')) {
+  for (const grp of document.querySelectorAll('.ar-vtabs[data-view]')) {
     const which = grp.getAttribute('data-view');
     for (const btn of grp.querySelectorAll('.ar-vtab')) {
       btn.addEventListener('click', () => {
@@ -1457,6 +1602,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
         document.documentElement.style.colorScheme = LIGHT.includes(r) ? 'light' : 'dark';
       }
     }
+    if (dash.draw) for (const n of ['dash-case', 'dash-res', 'dash-ward']) dash.draw(n);
     for (const btn of document.querySelectorAll('[data-theme-pick]')) btn.setAttribute('aria-pressed', btn.getAttribute('data-theme-pick') === t ? 'true' : 'false');
   };
   let savedTheme = 'teal';
@@ -1469,11 +1615,12 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   for (const sel of document.querySelectorAll('#res-sort')) {
     sel.addEventListener('change', () => { window.AR.resSort = sel.value === 'cases' ? 'cases' : 'ar'; ['board', 'board-more', 'board-chart'].forEach((n) => dash.draw(n)); });
   }
-  for (const sel of document.querySelectorAll('#arc-status')) {
-    sel.addEventListener('change', () => { window.AR.arcStatus = sel.value === 'all' ? 'all' : 'ar'; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); });
-  }
   for (const inp of document.querySelectorAll('#arc-search')) {
-    inp.addEventListener('input', () => { window.AR.arcQ = inp.value; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); });
+    const clr = document.getElementById('arc-clear');
+    const run = () => { window.AR.arcQ = inp.value; if (clr) clr.hidden = !inp.value; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); dash.draw('arc-status'); };
+    inp.addEventListener('input', run);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Escape' && inp.value) { inp.value = ''; run(); } });
+    if (clr) clr.addEventListener('click', () => { inp.value = ''; run(); inp.focus(); });
   }
   const shownCaseDays = () => {
     const days = [...d3.group(arcPicks(), (c) => c.ar_date)].sort((a, b) => b[0].localeCompare(a[0]));
@@ -1483,7 +1630,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   for (const b of document.querySelectorAll('#arc-collapse')) b.addEventListener('click', () => { window.AR.openCases.clear(); dash.draw('arcases'); });
   for (const b of document.querySelectorAll('#sub-expand')) b.addEventListener('click', () => {
     const g = dash.data('tos_groups');
-    if (g.status === 'ok') for (const r of (window.AR.more.casetypes ? g.data : g.data.slice(0, 5))) window.AR.openGroups.add(r.group);
+    if (g.status === 'ok') for (const r of g.data) window.AR.openGroups.add(r.group);
     dash.draw('casetypes');
   });
   for (const b of document.querySelectorAll('#sub-collapse')) b.addEventListener('click', () => { window.AR.openGroups.clear(); window.AR.openTopics.clear(); dash.draw('casetypes'); });
