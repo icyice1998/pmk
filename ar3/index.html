@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admission Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="bootstrap.min.css">
+<style>
+/* Plain Bootstrap 5.3; only small additions below. */
+/* Colour system: slate neutrals, one navy-blue lead colour, grey for admissions. */
+:root, [data-bs-theme=light] {
+ --ar-surface: #ffffff; --ar-adm: #94a3b8; --ar-on-primary: #ffffff; --ar-mark: #fde68a; --ar-mark-ink: #1e293b;
+ --bs-body-font-family: "Inter", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+ --bs-body-bg: #f3f5f8; --bs-body-bg-rgb: 243,245,248;
+ --bs-body-color: #1e293b; --bs-body-color-rgb: 30,41,59; --bs-emphasis-color: #0f172a; --bs-emphasis-color-rgb: 15,23,42;
+ --bs-secondary-color: #526077; --bs-secondary-bg: #e7ecf2; --bs-tertiary-bg: #f7f9fb;
+ --bs-border-color: #dbe2ea; --bs-border-color-translucent: rgba(15,23,42,.1);
+ --bs-primary: #1e40af; --bs-primary-rgb: 30,64,175; --bs-primary-bg-subtle: #e8eefb; --bs-primary-text-emphasis: #1e3a8a; --bs-primary-border-subtle: #bfcdf1;
+ --bs-link-color: #1e40af; --bs-link-color-rgb: 30,64,175; --bs-link-hover-color: #1e3a8a; --bs-link-hover-color-rgb: 30,58,138;
+ --bs-success-bg-subtle: #e4f4ea; --bs-success-text-emphasis: #14532d; --bs-success-border-subtle: #b6dfc6;
+ --bs-danger: #b42318; --bs-danger-rgb: 180,35,24;
+ --bs-info-bg-subtle: #e8eefb; --bs-info-text-emphasis: #1e3a8a; --bs-info-border-subtle: #bfcdf1;
+ --bs-secondary-bg-subtle: #eef2f6; --bs-secondary-text-emphasis: #334155; --bs-secondary-border-subtle: #dbe2ea;
+}
+[data-bs-theme=dark] {
+ --ar-surface: #121a2b; --ar-adm: #64748b; --ar-on-primary: #0b1220; --ar-mark: #854d0e; --ar-mark-ink: #fef9c3;
+ --bs-body-bg: #0b1220; --bs-body-bg-rgb: 11,18,32;
+ --bs-body-color: #e2e8f0; --bs-body-color-rgb: 226,232,240; --bs-emphasis-color: #f8fafc; --bs-emphasis-color-rgb: 248,250,252;
+ --bs-secondary-color: #9eabc0; --bs-secondary-bg: #1e293b; --bs-tertiary-bg: #162033;
+ --bs-border-color: #263247; --bs-border-color-translucent: rgba(226,232,240,.12);
+ --bs-primary: #82a8f8; --bs-primary-rgb: 130,168,248; --bs-primary-bg-subtle: #16244a; --bs-primary-text-emphasis: #c1d3fc; --bs-primary-border-subtle: #2c4486;
+ --bs-link-color: #8fb1f9; --bs-link-color-rgb: 143,177,249; --bs-link-hover-color: #c1d3fc; --bs-link-hover-color-rgb: 193,211,252;
+ --bs-success-bg-subtle: #0f2a1c; --bs-success-text-emphasis: #86efac; --bs-success-border-subtle: #1f5135;
+ --bs-danger: #f87171; --bs-danger-rgb: 248,113,113;
+ --bs-info-bg-subtle: #16244a; --bs-info-text-emphasis: #c1d3fc; --bs-info-border-subtle: #2c4486;
+ --bs-secondary-bg-subtle: #162033; --bs-secondary-text-emphasis: #cbd5e1; --bs-secondary-border-subtle: #263247;
+}
+body { font-size: 15px; -webkit-font-smoothing: antialiased; }
+.ar-top, .ar-tabs { background: var(--ar-surface); }
+.ar-top .navbar-brand { color: var(--bs-emphasis-color); letter-spacing: -.01em; display: inline-flex; align-items: center; gap: .55rem; }
+.ar-logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--bs-primary); color: var(--ar-on-primary); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.ar-tabs .nav-underline { --bs-nav-link-color: var(--bs-secondary-color); --bs-nav-link-hover-color: var(--bs-emphasis-color); --bs-nav-underline-link-active-color: var(--bs-primary); }
+.ar-tabs .nav-link { font-weight: 500; padding-top: .7rem; padding-bottom: .7rem; }
+.ar-tabs .nav-link.active { font-weight: 600; }
+.nav-pills { --bs-nav-link-color: var(--bs-secondary-color); --bs-nav-link-hover-color: var(--bs-emphasis-color); --bs-nav-pills-link-active-bg: var(--bs-primary); --bs-nav-pills-link-active-color: var(--ar-on-primary); }
+.nav-pills .nav-link { font-weight: 500; }
+.card { --bs-card-bg: var(--ar-surface); --bs-card-cap-bg: var(--ar-surface); --bs-card-border-color: var(--bs-border-color); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.card-header h2, .card-header .h5, .card-header .h6 { font-weight: 600; color: var(--bs-emphasis-color); }
+.card-footer { background: var(--bs-tertiary-bg); }
+.accordion { --bs-accordion-bg: var(--ar-surface); --bs-accordion-border-color: var(--bs-border-color); --bs-accordion-active-bg: var(--bs-primary-bg-subtle); --bs-accordion-active-color: var(--bs-primary-text-emphasis); --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25); }
+.list-group { --bs-list-group-bg: var(--ar-surface); --bs-list-group-border-color: var(--bs-border-color); }
+.case-row:hover, .topic-btn:hover > div { background: var(--bs-tertiary-bg); }
+.table { --bs-table-bg: var(--ar-surface); --bs-table-hover-bg: var(--bs-tertiary-bg); --bs-table-border-color: var(--bs-border-color); }
+.table thead th { font-size: .8125rem; font-weight: 600; color: var(--bs-secondary-color); }
+.form-control, .form-select { background-color: var(--ar-surface); border-color: var(--bs-border-color); }
+.form-control:focus, .form-select:focus { border-color: var(--bs-primary-border-subtle); box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .2); }
+.input-group-text { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+.btn { font-weight: 500; }
+.btn-outline-primary { --bs-btn-color: var(--bs-body-color); --bs-btn-bg: var(--ar-surface); --bs-btn-border-color: var(--bs-border-color); --bs-btn-hover-color: var(--bs-primary-text-emphasis); --bs-btn-hover-bg: var(--bs-primary-bg-subtle); --bs-btn-hover-border-color: var(--bs-primary-border-subtle); --bs-btn-active-color: var(--ar-on-primary); --bs-btn-active-bg: var(--bs-primary); --bs-btn-active-border-color: var(--bs-primary); --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb); }
+.btn-outline-secondary { --bs-btn-color: var(--bs-body-color); --bs-btn-bg: var(--ar-surface); --bs-btn-border-color: var(--bs-border-color); --bs-btn-hover-color: var(--bs-emphasis-color); --bs-btn-hover-bg: var(--bs-secondary-bg); --bs-btn-hover-border-color: var(--bs-border-color); --bs-btn-active-color: var(--bs-emphasis-color); --bs-btn-active-bg: var(--bs-secondary-bg); --bs-btn-active-border-color: var(--bs-secondary-color); --bs-btn-disabled-color: var(--bs-secondary-color); --bs-btn-disabled-border-color: var(--bs-border-color); }
+.btn-check:checked + .btn .badge, .btn.active .badge { background: rgba(255,255,255,.2) !important; color: inherit !important; }
+.badge { font-weight: 600; }
+.badge.text-bg-primary { background: var(--bs-primary-bg-subtle) !important; color: var(--bs-primary-text-emphasis) !important; border: 1px solid var(--bs-primary-border-subtle); }
+.badge.text-bg-success { background: var(--bs-success-bg-subtle) !important; color: var(--bs-success-text-emphasis) !important; border: 1px solid var(--bs-success-border-subtle); }
+.badge.text-bg-light { background: var(--bs-tertiary-bg) !important; color: var(--bs-secondary-color) !important; border: 1px solid var(--bs-border-color); }
+.dropdown-menu { --bs-dropdown-bg: var(--ar-surface); --bs-dropdown-link-active-bg: var(--bs-primary); --bs-dropdown-link-active-color: var(--ar-on-primary); }
+mark { background: var(--ar-mark); color: var(--ar-mark-ink); border-radius: 2px; }
+.bar.adm > span { background: var(--ar-adm); }
+.case-dl dt { font-size: .875rem; }
+
+body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.container-xl { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.ar-tabs { position: sticky; top: 0; z-index: 1020; background: var(--bs-body-bg); }
+.ar-tabs .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ar-tabs .nav::-webkit-scrollbar { display: none; }
+.ar-tabs .nav-link { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.case-row { text-align: left; }
+.case-row .date { width: 3.6rem; flex: none; text-align: center; line-height: 1.15; }
+.case-row .date b { display: block; font-size: 1.15rem; }
+.case-row .chev { transition: transform .15s; }
+.case-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.case-dl dt { font-weight: 500; color: var(--bs-secondary-color); }
+.case-dl dd { overflow-wrap: anywhere; }
+.chart-box { position: relative; height: 280px; }
+.bar { height: 6px; background: var(--bs-secondary-bg); border-radius: 3px; overflow: hidden; min-width: 48px; }
+.bar > span { display: block; height: 100%; background: var(--bs-primary); }
+mark { padding: 0 .1em; }
+.accordion-button .meta { margin-left: auto; padding-left: .75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.topic-btn { text-align: left; }
+.text-gap { color: var(--bs-secondary-color) !important; }
+@media (max-width: 575.98px) {
+ .hide-xs { display: none; }
+ .ar-tabs .nav-underline { gap: .75rem; }
+ .accordion-button { flex-wrap: wrap; }
+ .accordion-button > .fw-medium { min-width: 0; }
+ .accordion-button::after { order: 4; }
+ .accordion-button .meta { order: 5; flex-basis: 100%; margin-left: 0; padding-left: 1.35rem; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar border-bottom ar-top">
+ <div class="container-xl flex-wrap gap-2">
+  <span class="navbar-brand fw-semibold mb-0 h1"><span class="ar-logo" aria-hidden="true">AR</span>Admission Report</span>
+  <div class="d-flex align-items-center flex-wrap gap-2 ms-auto">
+   <small class="text-body-secondary" id="status" aria-live="polite">Loading…</small>
+   <button class="btn btn-outline-secondary btn-sm" type="button" id="refresh">Refresh</button>
+   <div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="mode-btn">Theme</button>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="mode-btn">
+     <li><button class="dropdown-item" type="button" data-mode="auto">Auto</button></li>
+     <li><button class="dropdown-item" type="button" data-mode="light">Light</button></li>
+     <li><button class="dropdown-item" type="button" data-mode="dark">Dark</button></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</nav>
+
+<div class="ar-tabs border-bottom">
+ <div class="container-xl">
+  <ul class="nav nav-underline" role="tablist">
+   <li class="nav-item" role="presentation"><button class="nav-link active" id="t-today" data-bs-toggle="tab" data-bs-target="#p-today" type="button" role="tab" aria-controls="p-today" aria-selected="true">Today's AR</button></li>
+   <li class="nav-item" role="presentation"><button class="nav-link" id="t-dash" data-bs-toggle="tab" data-bs-target="#p-dash" type="button" role="tab" aria-controls="p-dash" aria-selected="false">Dashboard</button></li>
+   <li class="nav-item" role="presentation"><button class="nav-link" id="t-res" data-bs-toggle="tab" data-bs-target="#p-res" type="button" role="tab" aria-controls="p-res" aria-selected="false">Residents</button></li>
+   <li class="nav-item" role="presentation"><button class="nav-link" id="t-cases" data-bs-toggle="tab" data-bs-target="#p-cases" type="button" role="tab" aria-controls="p-cases" aria-selected="false">Cases</button></li>
+   <li class="nav-item" role="presentation"><button class="nav-link" id="t-ward" data-bs-toggle="tab" data-bs-target="#p-ward" type="button" role="tab" aria-controls="p-ward" aria-selected="false">Ward</button></li>
+  </ul>
+ </div>
+</div>
+
+<main class="container-xl py-3 py-md-4">
+ <div id="load-error" class="alert alert-danger d-none" role="alert"></div>
+ <div class="tab-content">
+
+  <!-- Today's AR -->
+  <section class="tab-pane fade show active" id="p-today" role="tabpanel" aria-labelledby="t-today" tabindex="0">
+   <div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+     <h2 class="h5 mb-0 me-auto">Today's AR</h2>
+     <div class="input-group input-group-sm w-auto">
+      <label class="input-group-text" for="ar-date">AR date</label>
+      <input class="form-control" type="date" id="ar-date" min="2026-01-01" max="2030-12-31">
+      <button class="btn btn-outline-secondary" type="button" id="ar-date-today">Current</button>
+     </div>
+    </div>
+    <div class="card-body" id="today"><p class="text-body-secondary mb-0">Loading…</p></div>
+   </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section class="tab-pane fade" id="p-dash" role="tabpanel" aria-labelledby="t-dash" tabindex="0">
+   <div class="row g-3">
+    <div class="col-12 col-lg-6">
+     <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Top 5 case groups</h2><small class="text-body-secondary">by subspecialty (TOS)</small></div>
+      <div class="card-body"><p class="small text-body-secondary mb-2" id="lead-case">—</p><div class="chart-box"><canvas id="ch-case" role="img" aria-label="Top 5 case groups"></canvas></div></div>
+     </div>
+    </div>
+    <div class="col-12 col-lg-6">
+     <div class="card h-100">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Top 5 residents</h2>
+       <div class="btn-group btn-group-sm" role="group" aria-label="Resident year">
+        <input type="radio" class="btn-check" name="d-role" id="d-r3" value="R3" checked><label class="btn btn-outline-primary" for="d-r3">R3</label>
+        <input type="radio" class="btn-check" name="d-role" id="d-r2" value="R2"><label class="btn btn-outline-primary" for="d-r2">R2</label>
+        <input type="radio" class="btn-check" name="d-role" id="d-r1" value="R1"><label class="btn btn-outline-primary" for="d-r1">R1</label>
+       </div>
+      </div>
+      <div class="card-body"><p class="small text-body-secondary mb-2" id="lead-res">—</p><div class="chart-box"><canvas id="ch-res" role="img" aria-label="Top 5 residents"></canvas></div></div>
+     </div>
+    </div>
+    <div class="col-12">
+     <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Top 5 wards</h2>
+       <div class="btn-group btn-group-sm" role="group" aria-label="Rank wards by">
+        <input type="radio" class="btn-check" name="d-ward" id="d-w-ar" value="ar" checked><label class="btn btn-outline-primary" for="d-w-ar">AR</label>
+        <input type="radio" class="btn-check" name="d-ward" id="d-w-adm" value="adm"><label class="btn btn-outline-primary" for="d-w-adm">Admissions</label>
+       </div>
+      </div>
+      <div class="card-body"><p class="small text-body-secondary mb-2" id="lead-ward">—</p><div class="chart-box"><canvas id="ch-ward" role="img" aria-label="Top 5 wards"></canvas></div></div>
+     </div>
+    </div>
+   </div>
+   <p class="small text-body-secondary mt-3 mb-0">Bars show cases presented at AR (or admissions where chosen). Ties go to the one with more cases submitted.</p>
+  </section>
+
+  <!-- Residents -->
+  <section class="tab-pane fade" id="p-res" role="tabpanel" aria-labelledby="t-res" tabindex="0">
+   <div class="row g-3">
+    <div class="col-12 col-lg-8">
+     <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Resident ranking</h2>
+       <div class="btn-group btn-group-sm" role="group" aria-label="Resident year">
+        <input type="radio" class="btn-check" name="r-role" id="r-r3" value="R3" checked><label class="btn btn-outline-primary" for="r-r3">R3</label>
+        <input type="radio" class="btn-check" name="r-role" id="r-r2" value="R2"><label class="btn btn-outline-primary" for="r-r2">R2</label>
+        <input type="radio" class="btn-check" name="r-role" id="r-r1" value="R1"><label class="btn btn-outline-primary" for="r-r1">R1</label>
+       </div>
+      </div>
+      <div class="card-body">
+       <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-7"><input class="form-control" type="search" id="res-q" placeholder="Search a resident" aria-label="Search a resident" autocomplete="off"></div>
+        <div class="col-12 col-sm-5"><select class="form-select" id="res-sort" aria-label="Sort residents"><option value="ar">Sort: AR presented</option><option value="cases">Sort: cases submitted</option></select></div>
+       </div>
+       <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+         <thead><tr><th scope="col">#</th><th scope="col">Resident</th><th scope="col" class="num">AR</th><th scope="col" class="num">Cases</th><th scope="col" class="num hide-xs">Rate</th><th scope="col" class="hide-xs">Last AR</th></tr></thead>
+         <tbody id="res-body"></tbody>
+        </table>
+       </div>
+       <div class="mt-2" id="res-more"></div>
+      </div>
+     </div>
+    </div>
+    <div class="col-12 col-lg-4">
+     <div class="card">
+      <div class="card-header"><h2 class="h6 mb-0" id="wait-title">Not yet presented</h2></div>
+      <div class="card-body"><div class="d-flex flex-wrap gap-1" id="waiting"></div><p class="small text-body-secondary mt-2 mb-0">Residents of the year chosen above with cases submitted but none presented yet. The number is cases submitted.</p></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- Cases -->
+  <section class="tab-pane fade" id="p-cases" role="tabpanel" aria-labelledby="t-cases" tabindex="0">
+   <ul class="nav nav-pills mb-3" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" id="t-all" data-bs-toggle="pill" data-bs-target="#p-all" type="button" role="tab" aria-controls="p-all" aria-selected="true">All cases</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="t-sub" data-bs-toggle="pill" data-bs-target="#p-sub" type="button" role="tab" aria-controls="p-sub" aria-selected="false">By subspecialty</button></li>
+   </ul>
+   <div class="tab-content">
+    <div class="tab-pane fade show active" id="p-all" role="tabpanel" aria-labelledby="t-all" tabindex="0">
+     <div class="card">
+      <div class="card-body">
+       <div class="row g-2 align-items-center mb-2">
+        <div class="col-auto">
+         <div class="btn-group" role="group" aria-label="Which cases">
+          <input type="radio" class="btn-check" name="c-status" id="c-ar" value="ar" checked><label class="btn btn-outline-primary" for="c-ar">AR <span class="badge text-bg-light" id="n-ar">0</span></label>
+          <input type="radio" class="btn-check" name="c-status" id="c-all" value="all"><label class="btn btn-outline-primary" for="c-all">All <span class="badge text-bg-light" id="n-all">0</span></label>
+         </div>
+        </div>
+        <div class="col"><select class="form-select" id="c-unit" aria-label="Unit (consult or underlying disease)"><option value="">All units</option></select></div>
+       </div>
+       <div class="input-group mb-2">
+        <input class="form-control" type="search" id="c-q" placeholder="Search diagnosis, resident, ward…" aria-label="Search cases" autocomplete="off">
+        <button class="btn btn-outline-secondary" type="button" id="c-clear" aria-label="Clear search">Clear</button>
+       </div>
+       <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <button class="btn btn-sm btn-outline-secondary" type="button" id="c-expand">Expand all</button>
+        <button class="btn btn-sm btn-outline-secondary" type="button" id="c-collapse">Collapse all</button>
+        <small class="text-body-secondary" id="c-count" aria-live="polite"></small>
+       </div>
+       <div id="c-list"></div>
+      </div>
+     </div>
+    </div>
+    <div class="tab-pane fade" id="p-sub" role="tabpanel" aria-labelledby="t-sub" tabindex="0">
+     <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Case by subspecialty</h2><small class="text-body-secondary" id="cov-line"></small></div>
+      <div class="card-body p-0"><div class="accordion accordion-flush" id="sub-acc"></div></div>
+      <div class="card-footer small text-body-secondary">Each case counts under every TOS 2568-2569 topic whose keywords appear in its diagnosis. Topics marked "not presented" have no case presented at AR yet.</div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- Ward -->
+  <section class="tab-pane fade" id="p-ward" role="tabpanel" aria-labelledby="t-ward" tabindex="0">
+   <div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">Wards</h2>
+     <div class="btn-group btn-group-sm" role="group" aria-label="Rank wards by">
+      <input type="radio" class="btn-check" name="w-metric" id="w-adm" value="adm" checked><label class="btn btn-outline-primary" for="w-adm">Admit</label>
+      <input type="radio" class="btn-check" name="w-metric" id="w-ar" value="ar"><label class="btn btn-outline-primary" for="w-ar">AR</label>
+     </div>
+     <div class="btn-group btn-group-sm" role="group" aria-label="View">
+      <input type="radio" class="btn-check" name="w-view" id="w-list" value="list" checked><label class="btn btn-outline-secondary" for="w-list">List</label>
+      <input type="radio" class="btn-check" name="w-view" id="w-chart" value="chart"><label class="btn btn-outline-secondary" for="w-chart">Chart</label>
+     </div>
+    </div>
+    <div class="card-body p-0" id="ward-list-wrap"><div class="accordion accordion-flush" id="ward-acc"></div></div>
+    <div class="card-body d-none" id="ward-chart-wrap"><div class="chart-box" style="height:340px"><canvas id="ch-wards" role="img" aria-label="Wards"></canvas></div></div>
+   </div>
+  </section>
+
+ </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="tos.js"></script>
+<script>
+{
+const SHEET_ID = '15SIbLQlm21E8S9MeuDxvUWImc2FOgDCXkChY1ttyG70';
+const GID_FORM = '741290752', GID_ARCH = '454482635';
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const pct = (v) => (v == null ? '—' : Math.round(v * 100) + '%');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const enDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };
+const shortDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1].slice(0, 3) + ' ' + y; };
+const localIso = (t) => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+let uid = 0; const nid = (p) => p + '-' + (++uid);
+
+/* ---------- colour mode ---------- */
+const sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+let mode = 'auto';
+try { mode = localStorage.getItem('ar-bs-mode') || 'auto'; } catch (e) {}
+const applyMode = () => {
+  const host = document.documentElement.getAttribute('data-theme');
+  const dark = mode === 'dark' || (mode === 'auto' && (host ? host === 'dark' : !!(sysDark && sysDark.matches)));
+  document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+  for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+  $('#mode-btn').textContent = 'Theme: ' + mode[0].toUpperCase() + mode.slice(1);
+  drawCharts();
+};
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { mode = b.getAttribute('data-mode'); try { localStorage.setItem('ar-bs-mode', mode); } catch (e) {} applyMode(); });
+if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', () => { if (mode === 'auto') applyMode(); });
+
+/* ---------- data loading ---------- */
+const parseCsv = (csv) => {
+  csv = csv.replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < csv.length; i++) {
+    const c = csv[i];
+    if (q) { if (c === '"') { if (csv[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && csv[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+};
+const fixDate = (rows) => { for (const r of rows.slice(1)) { const m = String(r[2] || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) r[2] = m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); } return rows; };
+// 1) the viewer's Google Drive connector (inside Claude)
+const viaDrive = async () => {
+  const mcp = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('mcp') : null;
+  if (!mcp || !window.XLSX) throw new Error('no connector');
+  const r = await mcp.callTool('Google Drive', 'download_file_content', { fileId: SHEET_ID, exportMimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, { cache: false });
+  let b64 = null;
+  for (const b of (r && r.content) || []) { const v = (b.resource && b.resource.blob) || b.blob || (b.type !== 'text' && b.data); if (typeof v === 'string' && v.length > 100) { b64 = v; break; } }
+  if (!b64 && r && r.payload && typeof r.payload.content === 'string' && /^UEsD/.test(r.payload.content)) b64 = r.payload.content;
+  if (!b64) throw new Error('no file in reply');
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const wb = XLSX.read(bytes, { type: 'array' });
+  const tab = (n) => fixDate(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }));
+  return { form: tab('Form Responses 1'), arch: tab('Archive'), src: 'Live sheet' };
+};
+// 2) the sheet's CSV export, else Google's JSONP endpoint (a public web page)
+const viaCsv = async (gid) => { const r = await fetch('https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/export?format=csv&gid=' + gid + '&t=' + Date.now()); if (!r.ok) throw new Error('Sheet returned ' + r.status); return parseCsv(await r.text()); };
+const viaJsonp = (gid) => new Promise((resolve, reject) => {
+  const cb = '__ar_cb_' + gid + '_' + Date.now(); const s = document.createElement('script');
+  const done = (fn, v) => { try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); clearTimeout(timer); fn(v); };
+  const timer = setTimeout(() => done(reject, new Error('The sheet did not answer.')), 20000);
+  window[cb] = (res) => {
+    if (!res || res.status !== 'ok' || !res.table) return done(reject, new Error('The sheet could not be read.'));
+    done(resolve, [res.table.cols.map((c) => c.label)].concat(res.table.rows.map((r) => (r.c || []).map((c) => (c == null ? '' : String(c.f ?? c.v ?? ''))))));
+  };
+  s.onerror = () => done(reject, new Error('The sheet could not be reached.'));
+  s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&headers=1&gid=' + gid + '&t=' + Date.now();
+  document.head.appendChild(s);
+});
+const viaSheet = async () => {
+  const get = async (gid) => { try { return await viaCsv(gid); } catch (e) { return viaJsonp(gid); } };
+  const [form, arch] = await Promise.all([get(GID_FORM), get(GID_ARCH)]);
+  return { form, arch, src: 'Live sheet' };
+};
+// 3) snapshot files published beside the page (preview only)
+const viaSnapshot = async () => {
+  const [form, arch] = await Promise.all(['form.csv', 'arch.csv'].map(async (f) => { const r = await fetch(f); if (!r.ok) throw new Error('missing'); return parseCsv(await r.text()); }));
+  return { form, arch, src: 'Snapshot' };
+};
+const loadBook = async () => {
+  const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+  const order = inClaude ? [viaDrive, viaSnapshot] : [viaSheet, viaSnapshot];
+  let lastErr;
+  for (const f of order) { try { const b = await f(); for (const t of [b.form, b.arch]) for (const r of t.slice(1)) if (r.length > 14) r[14] = ''; return b; } catch (e) { lastErr = e; } }
+  throw lastErr || new Error('No data');
+};
+
+const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const isoDate = (s) => { const m = clean(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+const tidyWard = (w) => String(w || '').replace(/^Med\s*/i, 'ฉก ').replace(/^(ฉก|สก)\s*/, '$1 ').replace(/\s+/g, ' ').trim() || 'Not given';
+const buildCases = (form, arch) => {
+  const key = (date, dx, r3) => date + '|' + clean(dx).toLowerCase() + '|' + clean(r3);
+  const left = new Map();
+  const archRows = arch.slice(1).filter((r) => isoDate(r[2]));
+  for (const r of archRows) { const k = key(isoDate(r[2]), r[9], r[13]); left.set(k, (left.get(k) || 0) + 1); }
+  const toRow = (r, presented, id) => {
+    const date = isoDate(r[2]); const age = parseInt(clean(r[4]), 10); const sx = clean(r[3]);
+    return { id, ar_date: date, weekday: DAYS[new Date(date + 'T00:00:00Z').getUTCDay()].slice(0, 3),
+      sex: sx === 'ชาย' ? 'Male' : sx === 'หญิง' ? 'Female' : sx, age: Number.isFinite(age) ? age : null,
+      ward: tidyWard(clean(r[5])), underlying: clean(r[6]), presentation: clean(r[7]), diagnosis: clean(r[9]), consult: clean(r[10]),
+      r1: clean(r[11]), r2: clean(r[12]), r3: clean(r[13]), presented };
+  };
+  const out = [];
+  form.slice(1).forEach((r, i) => {
+    if (!clean(r[0]) || !isoDate(r[2])) return;
+    const k = key(isoDate(r[2]), r[9], r[13]); const n = left.get(k) || 0;
+    if (n) left.set(k, n - 1);
+    out.push(toRow(r, n ? 1 : 0, 'f' + i));
+  });
+  archRows.forEach((r, i) => { const k = key(isoDate(r[2]), r[9], r[13]); const n = left.get(k) || 0; if (n) { left.set(k, n - 1); out.push(toRow(r, 1, 'a' + i)); } });
+  return out;
+};
+
+/* ---------- derived tables ---------- */
+const TOS = (window.TOS_TOPICS || []).map((t) => ({ ...t, re: new RegExp(t.keywords, 'i') }));
+const UNIT_OF_GROUP = { 'Cardiology': 'Cardiology', 'Pulmonary system': 'Pulmonology', 'Nephrology': 'Nephrology', 'Gastroenterology & Hepatology': 'Gastroenterology and hepatology', 'Neurology': 'Neurology', 'Hematology': 'Hematology', 'Infectious Disease': 'Infectious diseases', 'Endocrinology & Metabolism': 'Endocrinology', 'Rheumatology': 'Rheumatology', 'Oncology': 'Oncology', 'Dermatology': 'Dermatology', 'Critical care medicine': 'Critical care', 'Clinical nutrition': 'Nutrition', 'Toxicology & clinical pharmacology': 'Toxicology' };
+const SHORT = { 'Pulmonary system': 'Pulmo', 'Infectious Disease': 'ID', 'Gastroenterology & Hepatology': 'GI', 'Nephrology': 'Nephro', 'Cardiology': 'Cardio', 'Endocrinology & Metabolism': 'Endo', 'Hematology': 'Heme', 'Neurology': 'Neuro', 'Oncology': 'Onco', 'Rheumatology': 'Rheum', 'Critical care medicine': 'Critical care', 'Toxicology & clinical pharmacology': 'Tox', 'Immunology & Allergy': 'Immuno', 'Dermatology': 'Derm', 'Clinical nutrition': 'Nutrition', 'Emergency medicine': 'EM', 'Hospital medicine': 'Hospital', 'Ambulatory medicine': 'Ambulatory', 'Palliative care': 'Palliative' };
+const unitRules = TOS.filter((t) => UNIT_OF_GROUP[t.group]).map((t) => ({ unit: UNIT_OF_GROUP[t.group], re: t.re }));
+const tally = (list, keyFn) => {
+  const m = new Map();
+  for (const c of list) for (const k of keyFn(c)) { const e = m.get(k) || { name: k, submitted: 0, presented: 0, cases: [] }; e.submitted++; e.presented += c.presented; e.cases.push(c); m.set(k, e); }
+  return [...m.values()].map((e) => ({ ...e, rate: e.presented / e.submitted }));
+};
+const byAR = (a, b) => b.presented - a.presented || b.submitted - a.submitted || String(a.name).localeCompare(String(b.name), 'th');
+const byAdm = (a, b) => b.submitted - a.submitted || b.presented - a.presented || String(a.name).localeCompare(String(b.name), 'th');
+const caseSort = (a, b) => b.presented - a.presented || b.ar_date.localeCompare(a.ar_date);
+
+const S = { cases: [], src: '', loadedAt: 0, error: null, D: null,
+  dRole: 'R3', dWard: 'ar', rRole: 'R3', rSort: 'ar', rQ: '', rAll: false, cStatus: 'ar', cUnit: '', cQ: '', cAllDays: false, wMetric: 'adm', wView: 'list', date: null };
+
+const derive = () => {
+  const C = S.cases;
+  const units = new Map(C.map((c) => { const u = new Set(c.consult.split(',').map((x) => x.trim()).filter(Boolean)); for (const r of unitRules) if (r.re.test(c.underlying)) u.add(r.unit); return [c.id, [...u]]; }));
+  const groupsOf = (c) => { const g = new Set(TOS.filter((t) => t.re.test(c.diagnosis)).map((t) => t.group)); return g.size ? [...g] : ['Unclassified']; };
+  const residents = [];
+  for (const role of ['R3', 'R2', 'R1']) {
+    const k = role.toLowerCase();
+    for (const e of tally(C.filter((c) => c[k] && !/^ไม่มี/.test(c[k])), (c) => [c[k]])) residents.push({ ...e, role, last_ar: e.cases.filter((c) => c.presented).map((c) => c.ar_date).sort().pop() || null });
+  }
+  const topics = TOS.map((t) => { const hit = C.filter((c) => t.re.test(c.diagnosis)); return { group: t.group, topic: t.topic, cases: hit, submitted: hit.length, presented: hit.filter((c) => c.presented).length }; });
+  S.D = { units, residents, topics, groups: tally(C, groupsOf).sort(byAR), wards: tally(C, (c) => [c.ward]) };
+};
+
+/* ---------- shared pieces ---------- */
+const hl = (node, text, q) => {
+  const s = String(text ?? ''); node.textContent = '';
+  if (!q) { node.textContent = s; return node; }
+  const lo = s.toLowerCase(); let i = 0, j;
+  while ((j = lo.indexOf(q, i)) !== -1) { if (j > i) node.append(s.slice(i, j)); node.append(el('mark', null, s.slice(j, j + q.length))); i = j + q.length; }
+  if (i < s.length) node.append(s.slice(i));
+  return node;
+};
+const caseDetail = (c, title) => {
+  const card = el('div', 'card');
+  const body = el('div', 'card-body');
+  if (title) body.append(el('div', 'small text-body-secondary mb-1', title));
+  body.append(el('h3', 'h6 mb-3', c.sex + ', ' + (c.age ?? '—') + ' y · Ward ' + c.ward));
+  const dl = el('dl', 'row mb-0 case-dl');
+  for (const [k, v] of [['Underlying', c.underlying], ['Clinical presentation', c.presentation], ['Diagnosis', c.diagnosis], ['Consultation', c.consult], ['Residents', 'R1 ' + (c.r1 || '—') + ' · R2 ' + (c.r2 || '—') + ' · R3 ' + (c.r3 || '—')]]) {
+    dl.append(el('dt', 'col-sm-4 col-lg-3', k), el('dd', 'col-sm-8 col-lg-9', v || '—'));
+  }
+  body.append(dl); card.append(body);
+  return card;
+};
+// One case as a list-group row that opens to its details (Bootstrap collapse, filled on first open).
+const caseRow = (c, opts = {}) => {
+  const wrap = el('div', 'list-group-item p-0');
+  const id = nid('case');
+  const btn = el('button', 'case-row btn w-100 d-flex gap-3 align-items-start px-3 py-2 border-0 rounded-0');
+  btn.type = 'button'; btn.setAttribute('data-bs-toggle', 'collapse'); btn.setAttribute('data-bs-target', '#' + id); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+  const [, m, d] = c.ar_date.split('-').map(Number);
+  const date = el('div', 'date small text-body-secondary'); date.append(el('b', 'text-body', d), MONTHS[m - 1].slice(0, 3) + ' ' + c.weekday);
+  const main = el('div', 'flex-grow-1');
+  const dx = el('div', 'fw-medium');
+  if (opts.badge && c.presented) dx.append(el('span', 'badge text-bg-primary me-2', 'AR'));
+  dx.append(hl(el('span'), c.diagnosis, opts.q));
+  const meta = hl(el('div', 'small text-body-secondary'), c.ward + ' · R3 ' + c.r3 + (c.r2 ? ' · R2 ' + c.r2 : '') + (c.r1 ? ' · R1 ' + c.r1 : ''), opts.q);
+  main.append(dx, meta);
+  if (opts.q && !c.diagnosis.toLowerCase().includes(opts.q) && !meta.textContent.toLowerCase().includes(opts.q)) {
+    const where = [['Underlying', c.underlying], ['Clinical presentation', c.presentation], ['Consultation', c.consult]].filter(([, v]) => v.toLowerCase().includes(opts.q)).map(([k]) => k);
+    if (where.length) main.append(el('div', 'small fst-italic text-body-secondary', 'Match in ' + where.join(', ')));
+  }
+  btn.append(date, main, el('span', 'chev text-body-secondary', '▾'));
+  const col = el('div', 'collapse'); col.id = id;
+  const inner = el('div', 'px-3 pb-3');
+  col.append(inner);
+  col.addEventListener('show.bs.collapse', (ev) => { if (ev.target === col && !inner.childElementCount) inner.append(caseDetail(c)); });
+  wrap.append(btn, col);
+  return wrap;
+};
+const caseList = (cases, opts) => { const lg = el('div', 'list-group list-group-flush'); for (const c of cases) lg.append(caseRow(c, opts)); return lg; };
+// An accordion item whose body is built the first time it opens.
+const accItem = (parentId, headFill, bodyFill) => {
+  const item = el('div', 'accordion-item');
+  const id = nid('acc');
+  const h = el('h3', 'accordion-header');
+  const b = el('button', 'accordion-button collapsed gap-2'); b.type = 'button';
+  b.setAttribute('data-bs-toggle', 'collapse'); b.setAttribute('data-bs-target', '#' + id); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', id);
+  headFill(b); h.append(b);
+  const col = el('div', 'accordion-collapse collapse'); col.id = id;
+  const body = el('div', 'accordion-body p-0');
+  col.append(body);
+  col.addEventListener('show.bs.collapse', (ev) => { if (ev.target === col && !body.childElementCount) bodyFill(body); });
+  item.append(h, col);
+  return item;
+};
+const radios = (name, fn) => { for (const r of document.querySelectorAll('input[name="' + name + '"]')) r.addEventListener('change', () => { if (r.checked) fn(r.value); }); };
+const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
+
+/* ---------- Today's AR ---------- */
+const drawToday = () => {
+  const box = $('#today'); box.replaceChildren();
+  if (!S.cases.length) { box.append(el('p', 'text-body-secondary mb-0', S.error ? 'No data.' : 'Loading…')); return; }
+  const C = S.cases;
+  const dayBlock = (date, presented, others) => {
+    const head = el('div', 'd-flex align-items-baseline gap-2 mb-3');
+    head.append(el('h3', 'h4 mb-0', enDate(date)), el('span', 'text-body-secondary', DAYS[new Date(date + 'T00:00:00Z').getUTCDay()]));
+    box.append(head);
+    if (presented.length) { const row = el('div', 'row g-3 mb-3'); presented.forEach((c, i) => { const col = el('div', 'col-12 col-xl-6'); col.append(caseDetail(c, 'Case ' + (i + 1))); row.append(col); }); box.append(row); }
+    else box.append(el('div', 'alert alert-secondary', 'No case of this date is on the Archive tab.'));
+    if (others && others.length) {
+      box.append(el('h4', 'h6 text-body-secondary mt-2', 'Also submitted for this date (' + others.length + ')'));
+      const lg = caseList(others, {}); lg.classList.add('border', 'rounded'); box.append(lg);
+    }
+  };
+  if (S.date) {
+    const day = C.filter((c) => c.ar_date === S.date);
+    if (!day.length) { box.append(el('div', 'alert alert-secondary mb-0', 'No case was submitted for ' + enDate(S.date) + '.')); return; }
+    dayBlock(S.date, day.filter((c) => c.presented), day.filter((c) => !c.presented));
+    return;
+  }
+  const now = new Date(); const tmr = new Date(now); tmr.setDate(now.getDate() + 1);
+  const from = localIso(now), to = localIso(tmr);
+  const inWin = C.filter((c) => c.ar_date >= from && c.ar_date <= to);
+  let chosen = inWin.filter((c) => c.presented);
+  if (!chosen.length) {
+    box.append(el('div', 'alert alert-info', 'No case is on the Archive tab for today or tomorrow yet' + (inWin.length ? ' (' + inWin.length + ' submitted, waiting for selection)' : '') + '. Showing the latest AR.'));
+    const latest = C.filter((c) => c.presented).map((c) => c.ar_date).sort().pop();
+    chosen = latest ? C.filter((c) => c.presented && c.ar_date === latest) : [];
+  }
+  const dates = [...new Set(chosen.map((c) => c.ar_date))].sort();
+  for (const d of dates) dayBlock(d, chosen.filter((c) => c.ar_date === d), null);
+};
+
+/* ---------- Dashboard charts ---------- */
+const charts = {};
+const barChart = (key, canvas, rows, labelOf, valOf, subOf, tipOf, colour) => {
+  if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+  if (typeof Chart === 'undefined' || !rows.length) return;
+  const fg = css('--bs-body-color'), muted = css('--bs-secondary-color'), line = css('--bs-border-color');
+  const top = valOf(rows[0]) || 1;
+  charts[key] = new Chart(canvas, {
+    type: 'bar',
+    data: { labels: rows.map(labelOf), datasets: [{ data: rows.map(valOf), backgroundColor: colour || css('--bs-primary'), borderRadius: 4, maxBarThickness: 56 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      layout: { padding: { top: 34 } },
+      scales: { x: { grid: { display: false }, ticks: { color: fg, maxRotation: 0, autoSkip: false, font: { size: 12 } } },
+        y: { beginAtZero: true, max: Math.max(top + 1, Math.ceil(top * 1.12)), grid: { color: line }, border: { display: false }, ticks: { color: muted, precision: 0, maxTicksLimit: 5 } } },
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: (it) => tipOf(rows[it[0].dataIndex])[0], label: (it) => tipOf(rows[it.dataIndex])[1] } } },
+    },
+    plugins: [{ id: 'vals', afterDatasetsDraw(ch) { const { ctx } = ch; ctx.save(); ctx.textAlign = 'center'; ch.getDatasetMeta(0).data.forEach((bar, i) => { ctx.fillStyle = fg; ctx.font = '600 15px Inter, "Noto Sans Thai", system-ui, sans-serif'; ctx.fillText(String(valOf(rows[i])), bar.x, bar.y - 18); ctx.fillStyle = muted; ctx.font = '12px Inter, "Noto Sans Thai", system-ui, sans-serif'; ctx.fillText(subOf(rows[i]), bar.x, bar.y - 4); }); ctx.restore(); } }],
+  });
+};
+const drawCharts = () => {
+  if (!S.D) return;
+  const visible = (id) => { const p = $(id); return p && p.classList.contains('active'); };
+  if (visible('#p-dash')) {
+    const g = S.D.groups.filter((r) => r.name !== 'Unclassified').slice(0, 5);
+    $('#lead-case').textContent = g.length ? 'Leader: ' + (SHORT[g[0].name] || g[0].name) + ' · ' + g[0].presented + ' presented' : '—';
+    barChart('case', $('#ch-case'), g, (r) => [(SHORT[r.name] || r.name), pct(r.rate)], (r) => r.presented, (r) => 'of ' + r.submitted, (r) => [r.name, r.presented + ' presented of ' + r.submitted + ' (' + pct(r.rate) + ')']);
+    const res = S.D.residents.filter((r) => r.role === S.dRole).sort(byAR).slice(0, 5);
+    $('#lead-res').textContent = res.length ? 'Leader: ' + res[0].name + ' · ' + res[0].presented + ' presented' : '—';
+    barChart('res', $('#ch-res'), res, (r) => [r.name, pct(r.rate)], (r) => r.presented, (r) => 'of ' + r.submitted, (r) => [S.dRole + ' ' + r.name, r.presented + ' presented of ' + r.submitted + ' (' + pct(r.rate) + ')']);
+    const adm = S.dWard === 'adm';
+    const w = S.D.wards.slice().sort(adm ? byAdm : byAR).slice(0, 5);
+    $('#lead-ward').textContent = w.length ? 'Leader: ' + w[0].name + ' · ' + (adm ? w[0].submitted + ' admissions' : w[0].presented + ' presented') : '—';
+    barChart('ward', $('#ch-ward'), w, (r) => [r.name, 'AR ' + pct(r.rate)], (r) => (adm ? r.submitted : r.presented), (r) => (adm ? r.presented + ' AR' : 'of ' + r.submitted), (r) => [r.name, r.submitted + ' admissions · ' + r.presented + ' AR (' + pct(r.rate) + ')'], adm ? css('--ar-adm') : null);
+  }
+  if (visible('#p-ward') && S.wView === 'chart') {
+    const adm = S.wMetric === 'adm';
+    const w = S.D.wards.filter((r) => (adm ? r.submitted : r.presented) > 0).sort(adm ? byAdm : byAR);
+    barChart('wards', $('#ch-wards'), w, (r) => r.name, (r) => (adm ? r.submitted : r.presented), (r) => (adm ? r.presented + ' AR' : 'of ' + r.submitted), (r) => [r.name, r.submitted + ' admissions · ' + r.presented + ' AR (' + pct(r.rate) + ')'], adm ? css('--ar-adm') : null);
+  }
+};
+
+/* ---------- Residents ---------- */
+const daysAgo = (iso) => { const t = new Date(); const today = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()); const n = Math.max(0, Math.round((today - Date.parse(iso + 'T00:00:00Z')) / 86400000)); return n === 0 ? 'today' : n + (n === 1 ? ' day' : ' days'); };
+const drawResidents = () => {
+  const tb = $('#res-body'); tb.replaceChildren(); $('#res-more').replaceChildren();
+  if (!S.D) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'text-body-secondary'; td.textContent = 'Loading…'; return; }
+  const all = S.D.residents.filter((r) => r.role === S.rRole).sort(S.rSort === 'cases' ? byAdm : byAR).map((r, i) => ({ ...r, rank: i + 1 }));
+  const q = S.rQ.trim().toLowerCase();
+  const matched = all.filter((r) => !q || r.name.toLowerCase().includes(q));
+  const rows = q || S.rAll ? matched : matched.slice(0, 10);
+  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'text-body-secondary'; td.textContent = q ? 'No resident matches that search.' : 'No residents in this year yet.'; }
+  for (const r of rows) {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.rank;
+    const id = nid('res');
+    const nb = el('button', 'btn btn-link p-0 text-start text-decoration-none fw-medium', r.name); nb.type = 'button';
+    nb.setAttribute('data-bs-toggle', 'collapse'); nb.setAttribute('data-bs-target', '#' + id); nb.setAttribute('aria-expanded', 'false'); nb.setAttribute('aria-controls', id);
+    tr.insertCell().append(nb);
+    const c2 = tr.insertCell(); c2.className = 'num fw-semibold' + (r.presented ? '' : ' text-danger'); c2.textContent = r.presented;
+    const c3 = tr.insertCell(); c3.className = 'num'; c3.textContent = r.submitted;
+    const c4 = tr.insertCell(); c4.className = 'num hide-xs'; c4.textContent = pct(r.rate);
+    const c5 = tr.insertCell(); c5.className = 'hide-xs text-body-secondary small text-nowrap'; c5.textContent = r.last_ar ? shortDay(r.last_ar) + ' (' + daysAgo(r.last_ar) + ')' : 'Never';
+    const dr = tb.insertRow(); dr.className = 'border-0';
+    const td = dr.insertCell(); td.colSpan = 6; td.className = 'p-0 border-0';
+    const col = el('div', 'collapse'); col.id = id;
+    col.addEventListener('show.bs.collapse', (ev) => { if (ev.target === col && !col.childElementCount) { const p = el('p', 'small text-body-secondary px-2 pt-2 mb-1', r.submitted + ' cases submitted, ' + r.presented + ' presented at AR.'); const lg = caseList(r.cases.slice().sort(caseSort), { badge: true }); lg.classList.add('mb-2', 'border', 'rounded'); col.append(p, lg); } });
+    td.append(col);
+  }
+  if (!q && matched.length > 10) { const b = el('button', 'btn btn-sm btn-outline-secondary', S.rAll ? 'Show top 10' : 'Show all ' + matched.length); b.type = 'button'; b.addEventListener('click', () => { S.rAll = !S.rAll; drawResidents(); }); $('#res-more').append(b); }
+  const wait = $('#waiting'); wait.replaceChildren();
+  const zero = S.D.residents.filter((r) => r.role === S.rRole && r.presented === 0).sort((a, b) => b.submitted - a.submitted || a.name.localeCompare(b.name, 'th'));
+  $('#wait-title').textContent = 'Not yet presented · ' + S.rRole + ' (' + zero.length + ')';
+  if (!zero.length) wait.append(el('span', 'text-body-secondary', 'Every ' + S.rRole + ' has presented at least once.'));
+  for (const r of zero) { const s = el('span', 'badge rounded-pill text-bg-light border fw-normal', r.name + ' '); s.append(el('span', 'text-body-secondary', r.submitted)); wait.append(s); }
+};
+
+/* ---------- Cases: all ---------- */
+const casePicks = (status) => {
+  const q = S.cQ.trim().toLowerCase();
+  return S.cases.filter((c) => (status === 'all' || c.presented) && (!S.cUnit || S.D.units.get(c.id).includes(S.cUnit))
+    && (!q || [c.diagnosis, c.underlying, c.presentation, c.ward, c.consult, c.r1, c.r2, c.r3].some((v) => v.toLowerCase().includes(q))));
+};
+const drawCases = () => {
+  const list = $('#c-list'); list.replaceChildren();
+  if (!S.D) { list.append(el('p', 'text-body-secondary mb-0', 'Loading…')); return; }
+  const sel = $('#c-unit');
+  if (sel.options.length <= 1) { for (const u of [...new Set([...S.D.units.values()].flat())].sort()) sel.append(new Option(u, u)); }
+  $('#n-ar').textContent = casePicks('ar').length; $('#n-all').textContent = casePicks('all').length;
+  const picks = casePicks(S.cStatus); const q = S.cQ.trim().toLowerCase();
+  const ar = picks.filter((c) => c.presented).length;
+  $('#c-count').textContent = q
+    ? (S.cStatus === 'all' ? picks.length + ' cases match “' + S.cQ.trim() + '” (' + ar + ' presented at AR).' : ar + ' AR cases match “' + S.cQ.trim() + '”.')
+    : (S.cStatus === 'all' ? picks.length + ' cases submitted, ' + ar + ' presented at AR.' : ar + ' cases presented at AR.');
+  $('#c-clear').disabled = !S.cQ;
+  if (!picks.length) { list.append(el('p', 'text-body-secondary mb-0', 'No case matches this unit and search.')); return; }
+  const dates = [...new Set(picks.map((c) => c.ar_date))].sort().reverse();
+  const shown = S.cAllDays ? dates : dates.slice(0, 5);
+  for (const d of shown) {
+    const day = picks.filter((c) => c.ar_date === d).sort((a, b) => b.presented - a.presented);
+    const h = el('div', 'd-flex justify-content-between align-items-baseline mt-3 mb-1');
+    h.append(el('h3', 'h6 mb-0', enDate(d) + ' · ' + DAYS[new Date(d + 'T00:00:00Z').getUTCDay()]), el('small', 'text-body-secondary', day.length + (day.length === 1 ? ' case' : ' cases')));
+    const lg = caseList(day, { badge: S.cStatus === 'all', q }); lg.classList.add('border', 'rounded');
+    list.append(h, lg);
+  }
+  if (dates.length > 5) { const b = el('button', 'btn btn-sm btn-outline-secondary mt-3', S.cAllDays ? 'Show the latest 5 days' : 'Show all ' + dates.length + ' days'); b.type = 'button'; b.addEventListener('click', () => { S.cAllDays = !S.cAllDays; drawCases(); }); list.append(b); }
+};
+
+/* ---------- Cases: by subspecialty ---------- */
+const drawSub = () => {
+  const acc = $('#sub-acc'); acc.replaceChildren();
+  if (!S.D) return;
+  const covered = S.D.topics.filter((t) => t.presented > 0).length;
+  $('#cov-line').textContent = covered + ' of ' + S.D.topics.length + ' TOS topics presented at AR';
+  S.D.groups.forEach((g, i) => {
+    const topics = S.D.topics.filter((t) => t.group === g.name).sort((a, b) => b.presented - a.presented || b.submitted - a.submitted);
+    const cov = topics.filter((t) => t.presented).length;
+    acc.append(accItem('sub-acc', (b) => {
+      b.append(el('span', 'text-body-secondary', i + 1), el('span', 'fw-medium', g.name));
+      if (topics.length) b.append(el('span', 'badge rounded-pill ' + (cov === topics.length ? 'text-bg-success' : 'text-bg-light border'), cov + '/' + topics.length + ' topics'));
+      const m = el('span', 'meta small'); m.append(el('b', null, g.presented), ' of ' + g.submitted + ' · ' + pct(g.rate)); b.append(m);
+    }, (body) => {
+      if (g.name === 'Unclassified') { body.append(el('p', 'small text-body-secondary px-3 pt-3 mb-2', 'Diagnoses that match no TOS topic.'), caseList(g.cases.slice().sort(caseSort), { badge: true })); return; }
+      const lg = el('div', 'list-group list-group-flush');
+      for (const t of topics) {
+        const item = el('div', 'list-group-item p-0');
+        const head = el('div', 'd-flex align-items-center gap-2 px-3 py-2' + (t.presented ? '' : ' text-gap'));
+        const name = el('span', 'flex-grow-1', t.topic);
+        if (!t.presented) name.append(' ', el('span', 'badge rounded-pill text-bg-light border fw-normal', 'not presented'));
+        const v = el('span', 'small text-nowrap'); v.append(el('b', null, t.presented), t.submitted ? ' of ' + t.submitted : ' · no case');
+        if (t.submitted) {
+          const id = nid('topic');
+          const btn = el('button', 'topic-btn btn w-100 p-0 border-0 rounded-0 text-reset'); btn.type = 'button';
+          btn.setAttribute('data-bs-toggle', 'collapse'); btn.setAttribute('data-bs-target', '#' + id); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+          head.append(name, v); btn.append(head);
+          const col = el('div', 'collapse'); col.id = id;
+          col.addEventListener('show.bs.collapse', (ev) => { if (ev.target === col && !col.childElementCount) { const l = caseList(t.cases.slice().sort(caseSort), { badge: true }); l.classList.add('border-top'); col.append(l); } });
+          item.append(btn, col);
+        } else { head.append(name, v); item.append(head); }
+        lg.append(item);
+      }
+      body.append(lg);
+    }));
+  });
+};
+
+/* ---------- Ward ---------- */
+const drawWards = () => {
+  const acc = $('#ward-acc'); acc.replaceChildren();
+  $('#ward-list-wrap').classList.toggle('d-none', S.wView !== 'list');
+  $('#ward-chart-wrap').classList.toggle('d-none', S.wView !== 'chart');
+  if (!S.D) return;
+  const adm = S.wMetric === 'adm';
+  const rows = S.D.wards.slice().sort(adm ? byAdm : byAR);
+  const max = Math.max(1, ...rows.map((r) => (adm ? r.submitted : r.presented)));
+  rows.forEach((w, i) => acc.append(accItem('ward-acc', (b) => {
+    b.append(el('span', 'text-body-secondary', i + 1), el('span', 'fw-medium', w.name));
+    const bar = el('span', 'bar flex-grow-1 d-none d-sm-block' + (adm ? ' adm' : '')); const f = el('span'); f.style.width = ((adm ? w.submitted : w.presented) / max * 100) + '%'; bar.append(f); b.append(bar);
+    const m = el('span', 'meta small');
+    if (adm) { m.append(el('b', null, w.submitted), ' · ' + w.presented + ' AR · ' + pct(w.rate)); } else { m.append(el('b', null, w.presented), ' of ' + w.submitted + ' · ' + pct(w.rate)); }
+    b.append(m);
+  }, (body) => body.append(caseList(w.cases.slice().sort(caseSort), { badge: true })))));
+  drawCharts();
+};
+
+/* ---------- wiring ---------- */
+const drawAll = () => { drawToday(); drawResidents(); drawCases(); drawSub(); drawWards(); drawCharts(); };
+for (const t of document.querySelectorAll('[data-bs-toggle="tab"], [data-bs-toggle="pill"]')) t.addEventListener('shown.bs.tab', drawCharts);
+radios('d-role', (v) => { S.dRole = v; drawCharts(); });
+radios('d-ward', (v) => { S.dWard = v; drawCharts(); });
+radios('r-role', (v) => { S.rRole = v; S.rAll = false; drawResidents(); });
+radios('c-status', (v) => { S.cStatus = v; S.cAllDays = false; drawCases(); });
+radios('w-metric', (v) => { S.wMetric = v; drawWards(); });
+radios('w-view', (v) => { S.wView = v; drawWards(); });
+$('#res-sort').addEventListener('change', (e) => { S.rSort = e.target.value; drawResidents(); });
+$('#res-q').addEventListener('input', (e) => { S.rQ = e.target.value; drawResidents(); });
+$('#c-unit').addEventListener('change', (e) => { S.cUnit = e.target.value; S.cAllDays = false; drawCases(); });
+$('#c-q').addEventListener('input', (e) => { S.cQ = e.target.value; S.cAllDays = false; drawCases(); });
+$('#c-q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; S.cQ = ''; drawCases(); } });
+$('#c-clear').addEventListener('click', () => { $('#c-q').value = ''; S.cQ = ''; drawCases(); $('#c-q').focus(); });
+const setAll = (open) => { for (const c of document.querySelectorAll('#c-list .collapse')) bootstrap.Collapse.getOrCreateInstance(c, { toggle: false })[open ? 'show' : 'hide'](); };
+$('#c-expand').addEventListener('click', () => setAll(true));
+$('#c-collapse').addEventListener('click', () => setAll(false));
+$('#ar-date').addEventListener('change', (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { S.date = v; drawToday(); } });
+$('#ar-date-today').addEventListener('click', () => { S.date = null; $('#ar-date').value = ''; drawToday(); });
+
+const showStatus = () => {
+  const s = $('#status');
+  if (!S.loadedAt) { s.textContent = S.error ? 'Could not load the sheet' : 'Loading…'; return; }
+  const m = Math.floor((Date.now() - S.loadedAt) / 60000);
+  s.textContent = S.src + ' · updated ' + (m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ago');
+};
+let loading = false;
+const load = async () => {
+  if (loading) return; loading = true;
+  const btn = $('#refresh'); btn.disabled = true; btn.textContent = 'Loading…';
+  try {
+    const b = await loadBook();
+    S.cases = buildCases(b.form, b.arch); S.src = b.src; S.loadedAt = Date.now(); S.error = null;
+    window.__arSrc = b.src === 'Live sheet' ? 'live' : 'snapshot';
+    derive(); $('#load-error').classList.add('d-none'); drawAll();
+  } catch (e) {
+    S.error = e; console.error(e);
+    const a = $('#load-error'); a.textContent = 'The sheet could not be loaded (' + (e.message || e) + '). Check the connection and press Refresh.'; a.classList.remove('d-none');
+    if (!S.cases.length) drawAll();
+  } finally { loading = false; btn.disabled = false; btn.textContent = 'Refresh'; showStatus(); }
+};
+$('#refresh').addEventListener('click', load);
+setInterval(showStatus, 30000);
+setInterval(() => { if (document.visibilityState === 'visible') load(); }, 10 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loadedAt && Date.now() - S.loadedAt > 5 * 60000) load(); });
+if (typeof Chart !== 'undefined') Chart.defaults.font.family = 'Inter, "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif';
+applyMode();
+drawAll();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCharts);
+load();
+}
+</script>
+</body>
+</html>
