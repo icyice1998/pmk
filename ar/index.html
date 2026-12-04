@@ -266,7 +266,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 
   <nav class="ar-nav" id="ar-nav" aria-label="Sections">
    <div class="ar-menu" role="tablist">
-    <button class="ar-menu-btn is-on" type="button" role="tab" aria-selected="true" data-tab="current" id="menu-current">AR วันนี้</button>
+    <button class="ar-menu-btn is-on" type="button" role="tab" aria-selected="true" data-tab="current" id="menu-current">Today's AR</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="resident" id="menu-resident">Residents</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="arcases" id="menu-arcases">Cases</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="case" id="menu-case">Top Case</button>
@@ -296,7 +296,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
    <div class="ar-two">
     <section class="ar-card" id="ar-board">
      <div class="ar-card-head">
-      <h2>อันดับสูงสุด</h2>
+      <h2>Resident ranking</h2>
       <div class="ar-vtabs" data-view="board" role="group" aria-label="View">
        <button class="ar-vtab is-on" type="button" aria-pressed="true" data-v="list" id="board-v-list">List</button>
        <button class="ar-vtab" type="button" aria-pressed="false" data-v="chart" id="board-v-chart">Chart</button>
@@ -324,16 +324,16 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
      <div class="ar-chart" data-viewpart="board" data-v="chart" data-draw="board-chart" data-source="leaderboard" hidden=""></div>
     </section>
     <section class="ar-card" id="ar-waiting">
-     <div class="ar-card-head"><h2>ยังไม่ได้ขึ้น AR</h2></div>
+     <div class="ar-card-head"><h2>Not yet presented</h2></div>
      <div class="ar-chips" data-draw="waiting"></div>
-     <p class="ar-note">No : Case submit but not presented</p>
+     <p class="ar-note">Residents with cases submitted but none presented yet. The number is cases submitted.</p>
     </section>
    </div>
   </section>
 
   <section class="ar-panel" id="case" role="tabpanel" aria-labelledby="menu-case" hidden="">
    <section class="ar-card" id="ar-casetypes">
-    <div class="ar-card-head"><h2>กลุ่มเคสที่ขึ้น AR ได้บ่อย</h2></div>
+    <div class="ar-card-head"><h2>Case groups (TOS)</h2></div>
     <div class="ar-grp" data-draw="casetypes" data-source="tos_groups tos_topics cases"></div>
    </section>
    <section class="ar-card" id="ar-gaps">
@@ -352,7 +352,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 
   <section class="ar-panel" id="consult" role="tabpanel" aria-labelledby="menu-consult" hidden="">
    <section class="ar-card" id="ar-services">
-    <div class="ar-card-head"><h2>แผนกที่รับ Consult</h2></div>
+    <div class="ar-card-head"><h2>Consult units</h2></div>
     <div class="ar-list" data-draw="services" data-source="services"></div>
     <p class="ar-note">A case counts once for every unit it consulted, and for every unit its underlying disease belongs to (matched with the same TOS keywords as diagnoses, e.g. ESRD → Nephrology, SLE → Rheumatology). Bar and number show cases presented at AR; small text is cases submitted and the share presented.</p>
    </section>
@@ -361,7 +361,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   <section class="ar-panel" id="current" role="tabpanel" aria-labelledby="menu-current">
    <section class="ar-card" id="ar-current">
     <div class="ar-card-head">
-     <h2>AR วันนี้</h2>
+     <h2>Today's AR</h2>
      <div class="ar-tools">
       <label class="ar-muted" for="ar-date">AR date</label>
       <input class="ar-date-in" id="ar-date" type="date" min="2026-01-01" max="2030-12-31">
@@ -1038,6 +1038,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 
   // Current AR, as on the Post Line tab.
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const enDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };
   const thaiDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + (y + 543); };
   const localIso = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
   const caseCard = (c, i) => {
@@ -1045,7 +1046,8 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const card = mk('article', 'ar-case');
     card.append(mk('div', 'ar-case-n', 'Case ' + (i + 1)));
     const who = mk('div', 'ar-case-who');
-    who.append('ผู้ป่วย', mark(mk('span', null, c.sex), 'cases', 'sex', w), ' อายุ ', mark(mk('span', null, c.age ?? '—'), 'cases', 'age', w), ' ปี · หอผู้ป่วย ', mark(mk('span', null, c.ward), 'cases', 'ward', w));
+    const sexEn = c.sex === 'ชาย' ? 'Male' : c.sex === 'หญิง' ? 'Female' : c.sex;
+    who.append(mark(mk('span', null, sexEn), 'cases', 'sex', w), ', ', mark(mk('span', null, c.age ?? '—'), 'cases', 'age', w), ' y · Ward ', mark(mk('span', null, c.ward), 'cases', 'ward', w));
     card.append(who);
     const dl = mk('dl');
     for (const [label, field] of [['Underlying', 'underlying'], ['Clinical Presentation', 'presentation'], ['Diagnosis', 'diagnosis'], ['Consultation', 'consult']]) {
@@ -1061,7 +1063,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const g = mk('div', 'ar-post-group');
     const head = mk('div', 'ar-post-head');
     const dd = new Date(date + 'T00:00:00Z');
-    head.append(mk('div', 'ar-post-date', 'ประจำวันที่ ' + thaiDate(date)), mk('span', 'ar-muted', ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dd.getUTCDay()]));
+    head.append(mk('div', 'ar-post-date', enDate(date)), mk('span', 'ar-muted', ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dd.getUTCDay()]));
     g.append(head);
     if (presented.length) presented.forEach((c, i) => g.append(caseCard(c, i)));
     else g.append(mk('div', 'ar-banner', 'No case of this date is on the Archive tab.'));
@@ -1081,7 +1083,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const picked = window.AR.date;
     if (picked) {
       const day = d.data.filter((c) => c.ar_date === picked);
-      if (!day.length) { el.append(mk('div', 'ar-banner', 'No case was submitted for ' + thaiDate(picked) + '.')); return; }
+      if (!day.length) { el.append(mk('div', 'ar-banner', 'No case was submitted for ' + enDate(picked) + '.')); return; }
       el.append(dayBlock(picked, day.filter((c) => c.presented === 1), day.filter((c) => c.presented !== 1)));
       return;
     }
@@ -1199,7 +1201,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const l = dash.data('leaderboard');
     return { status: l.status, rows: l.status === 'ok' ? resSorted(l.data.filter((r) => r.role === window.AR.role && (!window.AR.q.trim() || r.name.toLowerCase().includes(window.AR.q.trim().toLowerCase())))) : [] };
   }, 'name', 'leaderboard', (d) => 'role=' + d.role + '&name=' + pctEnc(d.name), 'Top Resident');
-  // Top Ward chart view: two vertical bar charts (ขึ้น AR = presented, ยอด admit = all submitted).
+  // Top Ward chart view: two vertical bar charts (presented at AR, all admitted).
   dash.draw('wards-chart', {
     mount: (el) => { const tip = mk('div', 'ar-tip'); tip.hidden = true; return { tip }; },
     update: (el, made) => {
@@ -1209,7 +1211,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
       if (!w.data.length) { el.append(mk('div', 'ar-muted', 'No cases in this period.')); return; }
       const W = Math.max(260, el.clientWidth || 320), plotH = 170, top = 20;
       const svgNS = 'http://www.w3.org/2000/svg';
-      for (const [field, title, color] of [['presented', 'ขึ้น AR', 'var(--ar-accent)'], ['submitted', 'ยอด admit', 'var(--ar-chart-2)']]) {
+      for (const [field, title, color] of [['presented', 'Presented at AR', 'var(--ar-accent)'], ['submitted', 'Admitted (all submitted)', 'var(--ar-chart-2)']]) {
         const rows = w.data.filter((r) => r[field] > 0).slice().sort((a, b) => b[field] - a[field]);
         const total = d3.sum(rows, (r) => r[field]);
         const block = mk('div', 'ar-vblock');
