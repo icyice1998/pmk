@@ -266,40 +266,30 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 
   <nav class="ar-nav" id="ar-nav" aria-label="Sections">
    <div class="ar-menu" role="tablist">
-    <button class="ar-menu-btn is-on" type="button" role="tab" aria-selected="true" data-tab="arcases" id="menu-arcases">AR cases</button>
-    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="allcases" id="menu-allcases">All submitted</button>
-    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="resident" id="menu-resident">Top Resident</button>
+    <button class="ar-menu-btn is-on" type="button" role="tab" aria-selected="true" data-tab="current" id="menu-current">AR วันนี้</button>
+    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="resident" id="menu-resident">Residents</button>
+    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="arcases" id="menu-arcases">Cases</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="case" id="menu-case">Top Case</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="consult" id="menu-consult">Top Consult</button>
-    <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="current" id="menu-current">Current AR / By date</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="ward" id="menu-ward">Top Ward</button>
     <button class="ar-menu-btn" type="button" role="tab" aria-selected="false" data-tab="theme" id="menu-theme">Theme</button>
    </div>
   </nav>
 
-  <section class="ar-panel" id="arcases" role="tabpanel" aria-labelledby="menu-arcases">
+  <section class="ar-panel" id="arcases" role="tabpanel" aria-labelledby="menu-arcases" hidden="">
    <section class="ar-card" id="ar-arcases">
     <div class="ar-card-head">
-     <h2>AR cases</h2>
+     <h2>Cases</h2>
      <div class="ar-tools">
+      <select class="dash-select ar-month" id="arc-status" aria-label="Which cases"><option value="ar">AR presented</option><option value="all">All submitted</option></select>
       <select class="dash-select ar-month" id="arc-group" data-draw="arc-group" aria-label="Unit (consult or underlying disease)" data-source="cases tos"></select>
      </div>
     </div>
+    <p class="ar-note" data-draw="arc-count">—</p>
     <div class="ar-post" data-draw="arcases" data-source="cases"></div>
    </section>
   </section>
 
-  <section class="ar-panel" id="allcases" role="tabpanel" aria-labelledby="menu-allcases" hidden="">
-   <section class="ar-card" id="ar-allcases">
-    <div class="ar-card-head">
-     <h2>All submitted cases</h2>
-     <div class="ar-tools">
-      <select class="dash-select ar-month" id="all-group" data-draw="all-group" aria-label="Unit (consult or underlying disease)" data-source="cases tos"></select>
-     </div>
-    </div>
-    <p class="ar-note" data-draw="all-count">—</p>
-    <div class="ar-post" data-draw="allcases" data-source="cases"></div>
-   </section>
   </section>
 
   <section class="ar-panel" id="resident" role="tabpanel" aria-labelledby="menu-resident" hidden="">
@@ -368,10 +358,10 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
    </section>
   </section>
 
-  <section class="ar-panel" id="current" role="tabpanel" aria-labelledby="menu-current" hidden="">
+  <section class="ar-panel" id="current" role="tabpanel" aria-labelledby="menu-current">
    <section class="ar-card" id="ar-current">
     <div class="ar-card-head">
-     <h2>Current AR</h2>
+     <h2>AR วันนี้</h2>
      <div class="ar-tools">
       <label class="ar-muted" for="ar-date">AR date</label>
       <input class="ar-date-in" id="ar-date" type="date" min="2026-01-01" max="2030-12-31">
@@ -1116,61 +1106,38 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
     const groups = d.status === 'ok' ? [...new Set(d.data.flatMap(unitsOf))].sort() : [];
     sel.replaceChildren(new Option('All units (consult + U/D)', ''), ...groups.map((x) => new Option(x, x)));
     sel.value = groups.includes(window.AR.arcGroup) ? window.AR.arcGroup : '';
-    sel.onchange = () => { window.AR.arcGroup = sel.value; window.AR.more.arcases = false; dash.draw('arcases'); };
+    sel.onchange = () => { window.AR.arcGroup = sel.value; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); };
+  });
+  window.AR.arcStatus = 'ar';
+  const arcPicks = () => {
+    const d = dash.data('cases');
+    if (d.status !== 'ok') return [];
+    const grp = window.AR.arcGroup, all = window.AR.arcStatus === 'all';
+    return d.data.filter((c) => (all || c.presented === 1) && window.AR.inPeriod(c.ar_date) && (!grp || unitsOf(c).includes(grp)));
+  };
+  dash.draw('arc-count', (el) => {
+    const d = dash.data('cases');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const p = arcPicks(), ar = p.filter((c) => c.presented === 1).length;
+    el.textContent = window.AR.arcStatus === 'all'
+      ? p.length + ' cases submitted, ' + ar + ' presented at AR (marked AR). Tap a case to see its details.'
+      : ar + ' cases presented at AR. Tap a case to see its details.';
   });
   dash.draw('arcases', (el) => {
     const d = dash.data('cases');
     el.replaceChildren();
     if (d.status !== 'ok') { failMsg(el, d.status, 'AR cases'); return; }
-    const grp = window.AR.arcGroup;
-    const picks = d.data.filter((c) => c.presented === 1 && window.AR.inPeriod(c.ar_date) && (!grp || unitsOf(c).includes(grp)));
-    if (!picks.length) { el.append(mk('div', 'ar-muted', 'No AR case matches this period and unit.')); return; }
+    const picks = arcPicks();
+    if (!picks.length) { el.append(mk('div', 'ar-muted', window.AR.arcStatus === 'all' ? 'No submitted case matches this period and unit.' : 'No AR case matches this period and unit.')); return; }
     const days = [...d3.group(picks, (c) => c.ar_date)].sort((a, b) => b[0].localeCompare(a[0]));
     const shown = window.AR.more.arcases ? days : days.slice(0, 5);
     shown.forEach(([date, list]) => {
       const ul = mk('ul', 'ar-recent ar-dayblock');
-      for (const c of list) ul.append(caseDrop(c));
+      const all = window.AR.arcStatus === 'all';
+      for (const c of (all ? list.slice().sort((a, b) => b.presented - a.presented) : list)) ul.append(caseDrop(c, { badge: all }));
       el.append(ul);
     });
     if (days.length > 5) { const m = mk('div', 'ar-more'); m.append(moreBtn('arcases', days.length + ' days', ['arcases'])); el.append(m); }
-  });
-
-  // All submitted cases tab
-  window.AR.allGroup = '';
-  const svcList = unitsOf;
-  dash.draw('all-group', (sel) => {
-    const d = dash.data('cases');
-    const groups = d.status === 'ok' ? [...new Set(d.data.flatMap(svcList))].sort() : [];
-    sel.replaceChildren(new Option('All units (consult + U/D)', ''), ...groups.map((x) => new Option(x, x)));
-    sel.value = groups.includes(window.AR.allGroup) ? window.AR.allGroup : '';
-    sel.onchange = () => { window.AR.allGroup = sel.value; window.AR.more.allcases = false; dash.draw('allcases'); dash.draw('all-count'); };
-  });
-  const allPicks = () => {
-    const d = dash.data('cases');
-    if (d.status !== 'ok') return null;
-    const grp = window.AR.allGroup;
-    return d.data.filter((c) => window.AR.inPeriod(c.ar_date) && (!grp || svcList(c).includes(grp)));
-  };
-  dash.draw('all-count', (el) => {
-    const p = allPicks();
-    if (!p) { el.textContent = '—'; return; }
-    const ar = p.filter((c) => c.presented === 1).length;
-    el.textContent = p.length + ' cases submitted, ' + ar + ' presented at AR (marked AR). Tap a case to see its details.';
-  });
-  dash.draw('allcases', (el) => {
-    const d = dash.data('cases');
-    el.replaceChildren();
-    if (d.status !== 'ok') { failMsg(el, d.status, 'Submitted cases'); return; }
-    const picks = allPicks();
-    if (!picks.length) { el.append(mk('div', 'ar-muted', 'No submitted case matches this period and unit.')); return; }
-    const days = [...d3.group(picks, (c) => c.ar_date)].sort((a, b) => b[0].localeCompare(a[0]));
-    const shown = window.AR.more.allcases ? days : days.slice(0, 5);
-    shown.forEach(([date, list]) => {
-      const ul = mk('ul', 'ar-recent ar-dayblock');
-      for (const c of list.slice().sort((a, b) => b.presented - a.presented)) ul.append(caseDrop(c, { badge: true }));
-      el.append(ul);
-    });
-    if (days.length > 5) { const m = mk('div', 'ar-more'); m.append(moreBtn('allcases', days.length + ' days', ['allcases'])); el.append(m); }
   });
 
   // Bar chart view (Top Resident, Top Ward): full bar = cases submitted, filled = presented.
@@ -1302,7 +1269,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   // Controls
   const openTab = (id) => {
     const btns = [...document.querySelectorAll('.ar-menu-btn')];
-    if (!btns.some((b) => b.getAttribute('data-tab') === id)) id = 'arcases';
+    if (!btns.some((b) => b.getAttribute('data-tab') === id)) id = 'current';
     for (const b of btns) {
       const on = b.getAttribute('data-tab') === id;
       b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1312,7 +1279,7 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   for (const b of document.querySelectorAll('.ar-menu-btn')) {
     b.addEventListener('click', () => { const id = b.getAttribute('data-tab'); openTab(id); dash.setLink(id); });
   }
-  openTab((location.hash || '').replace('#', '') || 'arcases');
+  openTab((location.hash || '').replace('#', '') || 'current');
 
   for (const btn of document.querySelectorAll('.ar-tab')) {
     btn.addEventListener('click', () => {
@@ -1359,6 +1326,9 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
   }
   for (const sel of document.querySelectorAll('#res-sort')) {
     sel.addEventListener('change', () => { window.AR.resSort = sel.value === 'cases' ? 'cases' : 'ar'; ['board', 'board-more', 'board-chart'].forEach((n) => dash.draw(n)); });
+  }
+  for (const sel of document.querySelectorAll('#arc-status')) {
+    sel.addEventListener('change', () => { window.AR.arcStatus = sel.value === 'all' ? 'all' : 'ar'; window.AR.more.arcases = false; dash.draw('arcases'); dash.draw('arc-count'); });
   }
   for (const b of document.querySelectorAll('#ar-refresh')) {
     b.addEventListener('click', () => dash.refresh('cases'));
