@@ -1,0 +1,2306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lab Result Tester</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7f9;
+      color: #1f2933;
+    }
+
+    main {
+      width: min(100% - 24px, 1440px);
+      margin: 20px auto;
+      padding: 0;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 24px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #d8dee6;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .login-form, .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    input, button {
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #cbd5df;
+      padding: 10px 12px;
+    }
+
+    input {
+      min-width: 220px;
+      flex: 1;
+      background: white;
+    }
+
+    button {
+      background: #0f766e;
+      color: white;
+      border-color: #0f766e;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #334155;
+      border-color: #334155;
+    }
+
+    button.tab {
+      background: white;
+      color: #334155;
+      border-color: #cbd5df;
+    }
+
+    button.tab.active {
+      background: #0f766e;
+      color: white;
+      border-color: #0f766e;
+    }
+
+    .view-controls {
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .view-group {
+      align-items: center;
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* View toggle: on = parameters as rows, off = one row per visit */
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 15px;
+      color: #94a3b8;
+    }
+
+    .view-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      min-width: 0;
+    }
+
+    .view-toggle .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #cbd5df;
+      transition: background .15s;
+    }
+
+    .view-toggle .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .3);
+      transition: transform .15s;
+    }
+
+    .view-toggle input:checked ~ .switch { background: #0f766e; }
+    .view-toggle input:checked ~ .switch::after { transform: translateX(20px); }
+    .view-toggle input:focus-visible ~ .switch { outline: 2px solid #0f766e; outline-offset: 2px; }
+
+    .status {
+      min-height: 22px;
+      margin-bottom: 10px;
+      color: #475569;
+    }
+
+    /* Patient name, shown right after the HN search box */
+    .patient-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .patient-box:empty { display: none; }
+
+    .patient-box .patient-hn {
+      font-size: 13px;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    /* ---- Print menu ---- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 12px;
+      background: rgba(15, 23, 42, .45);
+      overflow-y: auto;
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-card {
+      width: min(640px, 100%);
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+      padding: 18px 20px;
+    }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; font-size: 20px; }
+
+    .print-sub { margin: 4px 0 14px; color: #475569; font-size: 14px; }
+
+    .print-opts, .print-quick {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+    }
+
+    .print-lab {
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid #d8dee6;
+      border-radius: 6px;
+    }
+
+    .print-lab-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .print-lab select { min-width: 160px; }
+
+    #printTests { flex-direction: column; gap: 8px; }
+    #printTests:not(.sectioned) { flex-direction: row; }
+
+    .paper-date {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid #0f766e;
+      border-radius: 6px;
+      background: #f0fdfa;
+    }
+
+    .paper-date input {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 15px;
+    }
+
+    .paper-hint { flex-basis: 100%; font-size: 13px; }
+
+    .print-last div + div { margin-top: 3px; }
+
+    .print-last {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .print-last.warn { background: #fef3c7; color: #92400e; }
+
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .block-item {
+      display: grid;
+      grid-template-columns: auto 70px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid #d8dee6;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .block-item:has(input:checked) { border-color: #0f766e; background: #f0fdfa; }
+
+    .block-item input {
+      min-width: 0;
+      margin: 0;
+      width: 16px;
+      height: 16px;
+      accent-color: #0f766e;
+    }
+
+    .block-name { font-weight: 700; }
+    .block-dates { color: #334155; }
+    .block-tags { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .tag.new { background: #dcfce7; color: #166534; }
+    .tag.printed { background: #e0e7ff; color: #3730a3; }
+
+    .modal-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-foot button { padding: 9px 16px; font-size: 15px; }
+
+    .print-confirm-text { font-size: 15px; line-height: 1.5; margin: 6px 0 16px; }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: white;
+      border: 1px solid #d8dee6;
+      border-radius: 8px;
+      scrollbar-gutter: stable;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    table.pivot-table {
+      width: 100%;
+      min-width: max-content;
+      table-layout: fixed;
+    }
+
+    .pivot-table th:first-child,
+    .pivot-table td:first-child {
+      width: clamp(105px, 11vw, 150px);
+      min-width: clamp(105px, 11vw, 150px);
+      max-width: 150px;
+    }
+
+    .pivot-table .datetime-head,
+    .pivot-table tbody td {
+      width: clamp(92px, 8.6vw, 128px);
+      min-width: clamp(92px, 8.6vw, 128px);
+      max-width: 128px;
+      text-align: center;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: clamp(6px, .7vw, 9px) clamp(6px, .8vw, 10px);
+      text-align: left;
+      white-space: nowrap;
+      font-size: clamp(11px, 1vw, 14px);
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #eef2f7;
+      color: #111827;
+    }
+
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+    }
+
+    th:first-child {
+      background: #eef2f7;
+      z-index: 3;
+    }
+
+    .pivot-table tbody th:first-child {
+      background: #f8fafc;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .empty {
+      padding: 18px;
+      color: #64748b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .datetime-cell, .datetime-head {
+      line-height: 1.25;
+      min-width: 105px;
+    }
+
+    .dt-date {
+      display: block;
+      font-weight: 700;
+    }
+
+    .dt-time {
+      display: block;
+      margin-top: 2px;
+      font-weight: 400;
+      color: #475569;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .pagination-controls, .page-size-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pagination button {
+      min-width: 40px;
+      padding: 7px 10px;
+      background: white;
+      color: #334155;
+      border-color: #cbd5df;
+    }
+
+    .pagination button.active {
+      background: #0f766e;
+      color: white;
+      border-color: #0f766e;
+    }
+
+    .pagination button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .pagination select {
+      font-size: 14px;
+      padding: 7px 9px;
+      border: 1px solid #cbd5df;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .menu-intro {
+      margin: 0 0 14px;
+      color: #475569;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    button.menu-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-height: 140px;
+      padding: 22px;
+      text-align: left;
+      background: white;
+      color: #1f2933;
+      border: 1px solid #d8dee6;
+      border-left: 6px solid #0f766e;
+      border-radius: 8px;
+    }
+
+    button.menu-card[data-menu="normal"] { border-left-color: #334155; }
+
+    button.menu-card:hover { background: #f8fafc; border-color: #0f766e; }
+
+    .menu-card-title { font-size: 22px; font-weight: 700; }
+    .menu-card-desc { font-size: 14px; color: #64748b; line-height: 1.4; }
+    .menu-card-tabs { font-size: 13px; color: #0f766e; font-weight: 700; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    button.back-button {
+      background: white;
+      color: #334155;
+      border-color: #cbd5df;
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+
+    /* ---- App layout: four control lines ---- */
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 8px 10px;
+      flex-wrap: wrap;
+      background: white;
+      border: 1px solid #d8dee6;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .bar-spacer { flex: 1 1 auto; }
+
+    .bar-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .bar .section-title { margin-right: 4px; }
+
+    .search-box {
+      display: flex;
+      flex: 0 1 340px;
+      min-width: 0;
+    }
+
+    .search-box input {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 8px 10px;
+      border-radius: 6px 0 0 6px;
+      border-right: 0;
+    }
+
+    .search-box button {
+      padding: 8px 16px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .bar button.secondary { padding: 8px 14px; font-size: 14px; }
+
+    button.ghost {
+      background: transparent;
+      color: #475569;
+      border-color: transparent;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    button.ghost:hover { background: #f1f5f9; }
+
+    .tabs {
+      gap: 0;
+      border-bottom: 2px solid #d8dee6;
+      margin-bottom: 10px;
+    }
+
+    .tabs button.tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      margin-bottom: -2px;
+      padding: 10px 16px;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .tabs button.tab:hover { color: #0f766e; }
+
+    .tabs button.tab.active {
+      background: transparent;
+      color: #0f766e;
+      border-bottom-color: #0f766e;
+    }
+
+    .filter-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+
+    .bar-filter { align-items: flex-start; flex-wrap: nowrap; }
+    .bar-filter > .bar-label { padding-top: 6px; }
+    .bar-filter .bar-spacer { display: none; }
+    .bar-filter .filter-actions { padding-top: 2px; white-space: nowrap; }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 7px;
+      border: 1px solid #cbd5df;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #64748b;
+      cursor: pointer;
+      user-select: none;
+      background: white;
+    }
+
+    .filter-chip input {
+      min-width: 0;
+      flex: 0 0 auto;
+      margin: 0;
+      width: 14px;
+      height: 14px;
+      accent-color: #0f766e;
+    }
+
+    .filter-chip:has(input:checked) {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      color: #0f172a;
+    }
+
+    .filter-actions { display: inline-flex; gap: 2px; }
+
+    .filter-list.sectioned { flex-direction: column; gap: 8px; }
+
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-section + .filter-section {
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .filter-section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 150px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .filter-section-label input {
+      min-width: 0;
+      flex: 0 0 auto;
+      margin: 0;
+      width: 15px;
+      height: 15px;
+      accent-color: #0f766e;
+    }
+
+    .pivot-table tr.section-row th {
+      text-align: left;
+      background: #e6f4f1;
+      color: #0f766e;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+
+    .pivot-table tr.section-row th:first-child { background: #e6f4f1; }
+
+    button.link-button {
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      color: #0f766e;
+      font-size: 13px;
+      text-decoration: underline;
+    }
+
+    .sort-control { display: inline-flex; align-items: center; gap: 8px; }
+
+    .sort-control select {
+      font-size: 14px;
+      padding: 7px 9px;
+      border: 1px solid #cbd5df;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .print-meta { display: none; }
+    .print-all { display: none; }
+    .print-page { break-after: page; page-break-after: always; }
+    .print-page:last-child { break-after: auto; page-break-after: auto; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: white; color: black; }
+      main { max-width: none; margin: 0; padding: 0; }
+      h1, .bar, .tabs, .status, .pagination, .patient-box, .print-meta, .table-wrap, .modal { display: none !important; }
+      .print-all { display: block !important; }
+      .print-page { width: 100%; }
+      table, table.pivot-table { width: 100%; min-width: 0; }
+      th, td { font-size: 8.5px; padding: 4px 5px; white-space: nowrap; }
+      th, th:first-child, td:first-child, .pivot-table tbody th:first-child { position: static; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+    }
+
+    @media (max-width: 900px) {
+      main { width: calc(100% - 16px); margin: 10px auto; }
+      h1 { font-size: 21px; margin-bottom: 12px; }
+      .panel { padding: 12px; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; }
+      .tabs button.tab { flex: 0 0 auto; padding: 10px 12px; }
+      .patient-box { font-size: 16px; overflow-wrap: anywhere; }
+      .block-item { grid-template-columns: auto 60px 1fr; }
+      .block-tags { grid-column: 2 / -1; justify-content: flex-start; }
+      .pagination { align-items: stretch; }
+      .pagination-controls, .page-size-control { width: 100%; }
+      .pagination-controls { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+      .pagination button { flex: 0 0 auto; }
+      .page-size-control { justify-content: space-between; }
+    }
+
+    /* ---- Date range + OPD/IPD filter (line 3b) ---- */
+    .bar-range { gap: 8px 14px; }
+    .range-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+    .range-group input[type="date"] { flex: 0 0 auto; min-width: 0; padding: 6px 8px; font-size: 14px; }
+    .range-count { color: #475569; font-size: 14px; }
+    .range-count.filtered { color: #0f766e; font-weight: 700; }
+
+    /* ---- Compact "By test" table: more visits across, less padding ---- */
+    .compact-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #334155; cursor: pointer; }
+    .compact-toggle input { min-width: 0; flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: #0f766e; }
+    .compact-toggle.disabled { opacity: .45; cursor: default; }
+    table.pivot-table.compact { width: max-content; min-width: 0; }
+    table.pivot-table.compact th, table.pivot-table.compact td { padding: 4px 6px; font-size: 13px; }
+    table.pivot-table.compact th:first-child, table.pivot-table.compact td:first-child { width: 120px; min-width: 120px; max-width: 120px; }
+    table.pivot-table.compact .datetime-head, table.pivot-table.compact tbody td { width: 84px; min-width: 84px; max-width: 84px; }
+    table.pivot-table.compact .dt-time { margin-top: 0; font-size: 11px; }
+    table.pivot-table.compact tbody th:first-child { overflow: hidden; text-overflow: ellipsis; }
+    table.pivot-table.compact tbody tr.alt > td, table.pivot-table.compact tbody tr.alt > th { background: #f1f5f9; }
+    /* Section heading rows fold their tests away */
+    .section-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .section-toggle:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+    .section-toggle .caret { display: inline-block; width: 10px; transition: transform .15s; }
+    .section-toggle[aria-expanded="false"] .caret { transform: rotate(-90deg); }
+    .section-count { font-weight: 400; text-transform: none; letter-spacing: 0; color: #475569; }
+
+    @media (max-width: 640px) {
+      .filter-section-label { flex-basis: 100%; }
+      main { width: calc(100% - 12px); margin: 6px auto; }
+      h1 { font-size: 19px; }
+      /* Search box takes the full second row of line 1 */
+      .bar-search .search-box { order: 5; flex: 1 1 100%; }
+      .bar-search .bar-spacer { display: none; }
+      .bar-search #logoutButton { margin-left: auto; }
+      .bar-search .patient-box { order: 6; flex: 1 1 100%; }
+      .bar-view .bar-spacer { flex-basis: 100%; height: 0; }
+      .bar-filter { flex-wrap: wrap; }
+      .bar-filter .filter-list { flex-basis: 100%; order: 2; }
+      .bar-filter .filter-actions { order: 1; }
+      .bar-filter .sort-control { order: 3; margin-left: auto; }
+      .bar-view button.secondary { flex: 1 1 0; }
+      input, button { font-size: 14px; }
+      .pivot-table th:first-child, .pivot-table td:first-child { width: 96px; min-width: 96px; }
+      .pivot-table .datetime-head, .pivot-table tbody td { width: 88px; min-width: 88px; max-width: 88px; }
+      .datetime-head { line-height: 1.12; }
+      .dt-date { font-size: 11px; }
+      .dt-time { font-size: 10px; }
+      th, td { padding: 6px 7px; font-size: 11px; }
+      .status { font-size: 13px; }
+    }
+
+    @media (max-width: 420px) {
+      .page-size-control .control-label:last-child { width: 100%; }
+    }
+
+
+    /* ---- Printed sheet: a FIXED grid in millimetres ----
+       Every row table always has the same number of visit columns (10/12/15) and every
+       line has a fixed height, so a sheet printed today lines up exactly with one printed
+       weeks ago. That lets staff feed a partly filled sheet back into the printer and
+       print only the new visits into its empty columns ("overprint"). */
+    .print-page-header { height: 16mm; margin: 0 0 2mm; overflow: hidden; }
+    .print-page-header h2 { margin: 0 0 1mm; font-size: 14px; line-height: 1.2; }
+    .print-page-header div { margin: 0; font-size: 9px; line-height: 1.35; }
+    .print-row + .print-row { margin-top: 6mm; }
+    .print-row-label { height: 4mm; margin: 0; overflow: hidden; white-space: nowrap;
+      font-size: 8px; line-height: 4mm; font-weight: 700; color: #475569; }
+    .print-page .table-wrap-print { overflow: hidden; border: .3mm solid #777; border-radius: 0;
+      break-inside: avoid; page-break-inside: avoid; }
+    .print-page table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+    .print-page th, .print-page td {
+      position: static; box-sizing: border-box; height: 4.4mm; padding: 0 1mm;
+      font-size: 7.5px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip;
+      border-bottom: .2mm solid #cbd5df; vertical-align: middle; text-align: center; background: none;
+    }
+    .print-page th:first-child, .print-page td:first-child { position: static; }
+    .print-page thead th { height: 9mm; background: #eef2f7; }
+    .print-page tbody th { text-align: left; font-weight: 700; }
+    .print-page .pivot-table th:first-child, .print-page .pivot-table td:first-child {
+      width: 24mm; min-width: 0; max-width: none; text-align: left; }
+    .print-page .pivot-table .datetime-head, .print-page .pivot-table tbody td { width: auto; min-width: 0; max-width: none; }
+    .print-page .datetime-head, .print-page .datetime-cell { min-width: 0; }
+    .print-page .dt-date, .print-page .dt-time, .print-page .dt-visit { display: block; font-size: 7px; line-height: 1.15; margin: 0; }
+    .print-page .dt-date { font-weight: 700; }
+    .print-page tr.section-row th { height: 4mm; padding: 0 1mm; font-size: 7px; background: #e6f4f1; }
+    /* Overprint: only the new visits ("ink") print; everything already on the paper
+       keeps its space but prints nothing, borders and shading included. */
+    .print-page.overprint * { visibility: hidden; }
+    .print-page.overprint .ink, .print-page.overprint .ink * { visibility: visible; }
+    .print-page.overprint .table-wrap-print, .print-page.overprint table,
+    .print-page.overprint th, .print-page.overprint td {
+      border-color: transparent !important; background: transparent !important; }
+  </style>
+<style>
+  /* ---- Test-copy additions ---- */
+  main { width: auto; max-width: 1440px; margin: 0 auto; padding-block: 20px;
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  .test-banner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    margin-bottom: 14px; padding: 10px 14px;
+    border: 1px dashed #b45309; border-radius: 8px; background: #fffbeb; color: #78350f; font-size: 14px;
+  }
+  .test-banner strong { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .test-banner code { background: #fef3c7; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+
+  /* On-screen A4 preview of what Print would send to the printer */
+  .sheet-preview {
+    position: fixed; inset: 0; z-index: 60; overflow: auto;
+    background: #475569;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .sheet-preview-bar {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    max-width: 210mm; margin: 0 auto 16px; padding: 10px 14px; border-radius: 8px;
+    background: #0f172a; color: white;
+  }
+  .sheet-preview-bar span { font-size: 14px; color: #cbd5e1; flex: 1 1 auto; }
+  .sheet-preview-bar button { padding: 8px 14px; font-size: 14px; }
+  #sheetPreviewPages { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  #sheetPreviewPages .print-page {
+    box-sizing: border-box; width: 210mm; min-height: 297mm; flex: 0 0 auto;
+    padding: 10mm; background: white; color: black; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  }
+  /* Overprint preview: grey = already on the paper (won't print), yellow = will print now */
+  #sheetPreviewPages .print-page.overprint * { visibility: visible; color: #b6bfca !important; }
+  #sheetPreviewPages .print-page.overprint .table-wrap-print,
+  #sheetPreviewPages .print-page.overprint th,
+  #sheetPreviewPages .print-page.overprint td { border-color: #e5e9ef !important; }
+  #sheetPreviewPages .print-page.overprint .ink,
+  #sheetPreviewPages .print-page.overprint .ink * { color: #000 !important; background: #fff3b0 !important; }
+  .sheet-preview-key { flex-basis: 100%; font-size: 13px; color: #cbd5e1; }
+  .sheet-preview-key b { display: inline-block; padding: 0 6px; border-radius: 3px; background: #fff3b0; color: #000; font-weight: 400; }
+  /* Printing from the preview: only the sheets go to paper */
+  @media print { .test-banner, .sheet-preview { display: none !important; } }
+  @media (max-width: 860px) {
+    /* Sheets stay true A4 width; scroll sideways inside the preview on small screens */
+    #sheetPreviewPages { align-items: flex-start; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+
+
+<div class="test-banner" id="testBanner">
+  <strong>Test copy</strong>
+  <span>Made-up patients, no hospital data. Try HN <code>14582/57</code> or any other HN; <code>00000/00</code> has no results.
+  Print shows the sheets on screen first; press <b>Print on paper</b> there to test them on your printer.</span>
+</div>
+
+
+    <h1>Lab result</h1>
+
+    <section class="panel" id="loginPanel">
+      <form class="login-form" id="loginForm">
+        <input id="usernameInput" placeholder="Username" autocomplete="username" required>
+        <input id="passwordInput" placeholder="Password" type="password" autocomplete="current-password" required>
+        <button type="submit">Login</button>
+      </form>
+      <div class="status" id="loginStatus">Login before searching patient data.</div>
+    </section>
+
+    <section id="menuPanel" class="hidden">
+      <p class="menu-intro">Choose a lab menu.</p>
+      <div class="menu-grid" id="menuGrid"></div>
+      <button class="secondary" type="button" id="menuLogoutButton">Logout</button>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <!-- Line 1: menu + HN search -->
+      <div class="bar bar-search">
+        <button class="back-button" type="button" id="backButton" title="Back to main menu">← Menu</button>
+        <span class="section-title" id="menuTitle"></span>
+        <div class="search-box">
+          <input id="hnInput" name="hn" placeholder="HN e.g. 28337/60" autocomplete="off" required>
+          <button type="button" id="searchButton">Search</button>
+        </div>
+        <div class="patient-box" id="patientBox"></div>
+        <span class="bar-spacer"></span>
+        <button class="ghost" type="button" id="logoutButton">Logout</button>
+      </div>
+
+      <!-- Line 2: lab groups -->
+      <div class="tabs" id="tabs">
+        <span class="control-label">Loading lab groups...</span>
+      </div>
+
+      <!-- Line 3: parameter filter + sort -->
+      <div class="bar bar-filter">
+        <span class="bar-label">Show</span>
+        <div class="filter-list" id="filterList"><span class="control-label">Search an HN to choose parameters.</span></div>
+        <span class="filter-actions hidden" id="filterActions">
+          <button class="link-button" type="button" data-filter="all">All</button>
+          <button class="link-button" type="button" data-filter="none">None</button>
+        </span>
+        <span class="bar-spacer"></span>
+        <label class="sort-control">
+          <span class="bar-label">Sort</span>
+          <select id="sortSelect">
+            <option value="latest">Latest → Oldest</option>
+            <option value="oldest">Oldest → Latest</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Line 3b: date range + visit type -->
+      <div class="bar bar-range">
+        <span class="range-group">
+          <span class="bar-label">Date</span>
+          <input type="date" id="dateFrom" aria-label="From date">
+          <span class="control-label">to</span>
+          <input type="date" id="dateTo" aria-label="To date">
+          <button class="link-button" type="button" data-range="3">3 mo</button>
+          <button class="link-button" type="button" data-range="6">6 mo</button>
+          <button class="link-button" type="button" data-range="12">1 yr</button>
+          <button class="link-button" type="button" data-range="clear">All dates</button>
+        </span>
+        <span class="range-group">
+          <span class="bar-label">Visit</span>
+          <span id="visitFilter" class="filter-list" style="flex: 0 0 auto"></span>
+        </span>
+        <span class="bar-spacer"></span>
+        <span class="range-count" id="rangeCount"></span>
+      </div>
+
+      <!-- Line 4: view toggle + print/export -->
+      <div class="bar bar-view">
+        <label class="view-toggle">
+          <span class="bar-label">Toggle view</span>
+          <input type="checkbox" id="viewToggle" role="switch" checked aria-label="Toggle view: on shows parameters as rows, off shows one row per visit">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="compact-toggle" id="compactLabel" title="Narrow columns, hide tests with no result on this page, fold groups">
+          <input type="checkbox" id="compactToggle" checked>
+          Compact
+        </label>
+        <span class="bar-spacer"></span>
+        <button class="secondary" type="button" id="xlsxButton">Export XLSX</button>
+        <button class="secondary" type="button" id="pdfButton">Print…</button>
+      </div>
+
+      <div class="status" id="status">Enter HN and press Search.</div>
+      <div class="print-meta" id="printMeta"></div>
+      <div class="print-all" id="printAll"></div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="empty">No data loaded.</div>
+      </div>
+      <div class="pagination hidden" id="pagination"></div>
+
+      <!-- Print menu: fixed blocks of visits, counted from the oldest visit -->
+      <div class="modal hidden" id="printMenu" role="dialog" aria-modal="true" aria-labelledby="printMenuTitle">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 id="printMenuTitle">Print</h2>
+            <button class="ghost" type="button" id="printClose" aria-label="Close">✕</button>
+          </div>
+          <div class="print-sub" id="printSub"></div>
+
+          <div id="printChoose">
+            <div class="print-lab">
+              <div class="print-lab-head">
+                <label class="sort-control">
+                  <span class="bar-label">Lab</span>
+                  <select id="printLabSelect"></select>
+                </label>
+                <span class="control-label" id="printLabStatus"></span>
+                <span class="bar-spacer"></span>
+                <button class="link-button" type="button" data-print-tests="all">All tests</button>
+                <button class="link-button" type="button" data-print-tests="none">None</button>
+              </div>
+              <div class="filter-list" id="printTests"></div>
+            </div>
+            <div class="print-opts">
+              <label class="sort-control">
+                <span class="bar-label">Visits per row</span>
+                <select id="blockSizeSelect">
+                  <option value="10">10</option>
+                  <option value="12">12</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+              <label class="sort-control">
+                <span class="bar-label">Partly printed sheet</span>
+                <select id="partialModeSelect">
+                  <option value="overprint">Print new visits onto it</option>
+                  <option value="replace">Print a full new sheet</option>
+                </select>
+              </label>
+              <label class="sort-control">
+                <span class="bar-label">Rows per sheet</span>
+                <select id="rowsPerSheetSelect">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                </select>
+              </label>
+              <span class="control-label">Order: oldest on the left → latest on the right</span>
+            </div>
+            <div class="paper-date">
+              <label for="paperDate"><span class="bar-label">Last date on paper</span></label>
+              <input type="date" id="paperDate">
+              <button class="link-button" type="button" id="paperDateClear">Clear</button>
+              <div class="control-label paper-hint">Check the last sheet in the patient's chart (old system or this one) and enter its latest visit date.</div>
+            </div>
+            <div class="print-last" id="printLast"></div>
+            <div class="print-quick">
+              <span class="bar-label">Select</span>
+              <button class="link-button" type="button" data-pick="new">Continue after date on paper</button>
+              <button class="link-button" type="button" data-pick="all">All pages</button>
+              <button class="link-button" type="button" data-pick="none">None</button>
+            </div>
+            <div class="block-list" id="blockList"></div>
+            <div class="modal-foot">
+              <span class="control-label" id="printSummary"></span>
+              <span class="bar-spacer"></span>
+              <button class="secondary" type="button" id="printCancel">Cancel</button>
+              <button type="button" id="printGo">Print</button>
+            </div>
+          </div>
+
+          <div id="printConfirm" class="hidden">
+            <p class="print-confirm-text" id="printConfirmText"></p>
+            <div class="modal-foot">
+              <span class="bar-spacer"></span>
+              <button class="secondary" type="button" id="printNotDone">No, it didn't print</button>
+              <button type="button" id="printDone">Yes, mark as printed</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sheet-preview" id="sheetPreview" hidden>
+  <div class="sheet-preview-bar">
+    <strong>Print preview</strong>
+    <span id="sheetPreviewCount"></span>
+    <button type="button" id="sheetPreviewPaper">Print on paper</button>
+    <button type="button" id="sheetPreviewClose">Close preview</button>
+    <span class="sheet-preview-key" id="sheetPreviewKey" hidden>Feeding an old sheet back in: <b>yellow</b> cells print now; grey text is already on that paper and does not print.</span>
+  </div>
+  <div id="sheetPreviewPages"></div>
+</div>
+
+<script>
+// ---- Test-copy shim: runs before the app's own script ----
+// Answers the app's /api/* calls in the page with made-up data, so no server is needed,
+// and turns window.print() into an on-screen A4 preview (artifacts can't open the print dialog).
+(function () {
+  const DATA = {"config": {"menus": [{"id": "kt", "label": "KT Lab", "description": "Kidney transplant follow-up: tacrolimus level, blood chemistry & metabolic, urine, CBC, coag", "groups": [{"id": "kt_core", "label": "Blood chemistry"}, {"id": "kt_urine", "label": "Urine"}, {"id": "kt_cbc", "label": "CBC"}, {"id": "kt_coag", "label": "Coag"}]}, {"id": "normal", "label": "Normal Lab", "description": "General labs: chemistry, CBC, LFT, coagulation", "groups": [{"id": "chem", "label": "Chemistry"}, {"id": "cbc", "label": "CBC"}, {"id": "lft", "label": "LFT"}, {"id": "coag", "label": "Coag"}]}]}, "groups": {"kt_core": {"label": "Blood chemistry", "codes": {"TACLEVEL": "", "BUN": "", "CR": "", "EGFR": "", "NA": "", "K": "", "CL": "", "HCO3": "", "CA": "", "PO4": "", "MG": "", "FPG": "", "HBA1C": "", "TG": "", "LDL": "", "LDL_CALC": "", "HDL": ""}, "sections": [{"label": "Blood chemistry", "columns": ["TACLEVEL", "BUN", "CR", "EGFR", "NA", "K", "CL", "HCO3", "CA", "PO4", "MG"]}, {"label": "Metabolic", "columns": ["FPG", "HBA1C", "TG", "LDL", "LDL_CALC", "HDL"]}]}, "kt_urine": {"label": "Urine", "codes": {"UA_PROTEIN": "", "UA_WBC": "", "UA_RBC": "", "UACR": ""}}, "kt_cbc": {"label": "CBC", "codes": {"HB": "", "HCT": "", "WBC": "", "PLT": ""}}, "kt_coag": {"label": "Coag", "codes": {"APTT": "", "APTT_RATIO": "", "PT": "", "INR": "", "TT": ""}}, "chem": {"label": "Chemistry", "codes": {"BUN": "", "EGFR": "", "CR": "", "NA": "", "K": "", "CL": "", "HCO3": "", "CA": "", "PO4": "", "UACR": ""}}, "cbc": {"label": "CBC", "codes": {"HB": "", "HCT": "", "WBC": "", "N": "", "L": "", "M": "", "E": "", "B": "", "PLT": "", "RBC": "", "MCV": "", "MCH": "", "MCHC": "", "RDW": ""}}, "lft": {"label": "LFT", "codes": {"TOTAL_PROTEIN": "", "ALBUMIN": "", "TB": "", "DB": "", "AST": "", "ALT": "", "ALP": ""}}, "coag": {"label": "Coag", "codes": {"APTT": "", "APTT_RATIO": "", "PT": "", "INR": "", "TT": ""}}}, "labels": {"MAIN_DATE": "Date", "MAIN_TIME": "Time", "OPDIPD": "Visit", "BUN": "BUN", "EGFR": "eGFR", "CR": "Creatinine", "NA": "Sodium", "K": "Potassium", "CL": "Chloride", "HCO3": "Bicarbonate", "CA": "Calcium", "PO4": "Phosphate", "TACLEVEL": "Tacrolimus level", "UACR": "UACR", "HB": "Hemoglobin", "HCT": "Hematocrit", "WBC": "WBC", "N": "Neutrophil", "L": "Lymphocyte", "M": "Monocyte", "E": "Eosinophil", "B": "Basophil", "PLT": "Platelet", "RBC": "RBC", "MCV": "MCV", "MCH": "MCH", "MCHC": "MCHC", "RDW": "RDW", "TOTAL_PROTEIN": "Total protein", "ALBUMIN": "Albumin", "TB": "Total bilirubin", "DB": "Direct bilirubin", "AST": "AST", "ALT": "ALT", "ALP": "ALP", "APTT": "APTT", "APTT_RATIO": "APTT ratio", "PT": "PT", "INR": "INR", "TT": "Thrombin time", "MG": "Magnesium", "UA_PROTEIN": "UA protein", "UA_WBC": "UA WBC", "UA_RBC": "UA RBC", "FPG": "FPG", "HBA1C": "HbA1c", "TG": "TG", "LDL": "LDL-C", "LDL_CALC": "LDL-C (calc)", "HDL": "HDL-C"}, "ranges": {"BUN": [8, 60, 0], "EGFR": [12, 95, 0], "CR": [0.7, 4.5, 2], "NA": [130, 145, 0], "K": [3.2, 5.9, 1], "CL": [96, 110, 0], "HCO3": [16, 28, 0], "CA": [8.0, 10.4, 1], "PO4": [2.5, 6.0, 1], "TACLEVEL": [3.5, 12.0, 1], "UACR": [15, 900, 0], "HB": [8.5, 14.5, 1], "HCT": [26, 44, 1], "WBC": [3.8, 13.5, 2], "N": [45, 80, 1], "L": [12, 40, 1], "M": [2, 10, 1], "E": [0, 6, 1], "B": [0, 1.5, 1], "PLT": [120, 420, 0], "RBC": [3.0, 5.2, 2], "MCV": [78, 98, 1], "MCH": [25, 33, 1], "MCHC": [31, 36, 1], "RDW": [11.5, 17, 1], "TOTAL_PROTEIN": [5.8, 8.2, 1], "ALBUMIN": [2.6, 4.8, 1], "TB": [0.2, 1.8, 2], "DB": [0.05, 0.6, 2], "AST": [12, 85, 0], "ALT": [8, 90, 0], "ALP": [40, 160, 0], "MG": [1.5, 2.6, 1], "UA_PROTEIN": [0, 3, 0], "UA_WBC": [0, 20, 0], "UA_RBC": [0, 15, 0], "FPG": [78, 180, 0], "HBA1C": [5.0, 8.5, 1], "TG": [60, 320, 0], "LDL": [50, 180, 0], "LDL_CALC": [50, 180, 0], "HDL": [28, 75, 0], "APTT": [24, 40, 1], "APTT_RATIO": [0.85, 1.4, 2], "PT": [10.5, 16, 1], "INR": [0.9, 1.6, 2], "TT": [12, 20, 1]}, "names": ["Somchai Jaidee", "Malee Srisuk", "Anan Wongsa", "Pranee Thongdee"]};
+
+  // localStorage can be blocked in some viewers; fall back to memory so the page still works.
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); }
+  catch (_) {
+    const mem = {};
+    try {
+      Object.defineProperty(window, "localStorage", {configurable: true, value: {
+        getItem: k => (k in mem ? mem[k] : null),
+        setItem: (k, v) => { mem[k] = String(v); },
+        removeItem: k => { delete mem[k]; },
+      }});
+    } catch (_) { /* leave as is */ }
+  }
+
+  // Same HN -> same data every time (seeded random numbers).
+  function seeded(text) {
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = h >>> 0;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+
+  function labs(hn, tab) {
+    const group = DATA.groups[tab];
+    const cols = Object.keys(group.codes);
+    const visible = ["MAIN_TIME", "OPDIPD", ...cols];
+    const labels = {};
+    for (const c of visible) labels[c] = DATA.labels[c] || c;
+    const base = {tab, label: group.label, columns: visible, labels, sections: group.sections || []};
+    if (hn === "00000/00") return {...base, patient: {hn, name: ""}, rows: []};
+
+    const rnd = seeded(hn);
+    const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+    const name = DATA.names[int(0, DATA.names.length - 1)];
+    // Visit dates depend only on the HN, so every tab shows the same visits.
+    let when = new Date(2026, 10, 20, 8, 30);
+    const count = int(32, 45), visits = [];
+    for (let i = 0; i < count; i++) {
+      visits.push({when: new Date(when), opd: rnd() < 0.15 ? "IPD" : "OPD"});
+      const day = new Date(when); day.setDate(day.getDate() - int(7, 45));
+      when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), int(7, 15), [0, 15, 30, 45][int(0, 3)]);
+    }
+    const vals = seeded(hn + "|" + tab);
+    const rows = visits.map(v => {
+      const row = {HN: hn, PATIENT_NAME: name, MAIN_TIME: iso(v.when), OPDIPD: v.opd};
+      for (const c of cols) {
+        const [lo, hi, dp] = DATA.ranges[c] || [0, 100, 1];
+        row[c] = vals() < 0.12 ? "" : Number((lo + vals() * (hi - lo)).toFixed(dp));
+      }
+      return row;
+    });
+    return {...base, patient: {hn, name}, rows};
+  }
+
+  const json = (body, status = 200) => Promise.resolve(new Response(JSON.stringify(body), {status, headers: {"Content-Type": "application/json"}}));
+  const realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    const url = new URL(typeof input === "string" ? input : input.url, location.href);
+    const path = url.pathname.replace(/^.*\/api\//, "/api/");
+    if (path === "/api/me") return json({ok: true, username: "test", skip_login: true});
+    if (path === "/api/config") return json(DATA.config);
+    if (path === "/api/logout" || path === "/api/login") return json({ok: true});
+    if (path === "/api/labs") {
+      const tab = url.searchParams.get("tab");
+      if (!DATA.groups[tab]) return json({detail: "Unknown tab."}, 400);
+      return json(labs((url.searchParams.get("hn") || "").trim(), tab));
+    }
+    return realFetch ? realFetch(input, init) : Promise.reject(new Error("offline"));
+  };
+
+  // Excel download can't run inside an artifact: explain instead.
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#xlsxButton")) return;
+    event.stopImmediatePropagation();
+    const status = document.getElementById("status");
+    if (status) status.textContent = "Excel export works in the real app only — this test copy has no server.";
+  }, true);
+
+  // window.print() -> show the pages that would print, as A4 sheets on screen.
+  // Keep the browser's real print so the preview can still send the sheets to a printer.
+  const realPrint = window.print ? window.print.bind(window) : null;
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#sheetPreviewPaper")) return;
+    if (realPrint) realPrint();
+  });
+  window.print = function () {
+    const source = document.getElementById("printAll");
+    const overlay = document.getElementById("sheetPreview");
+    const sheets = document.getElementById("sheetPreviewPages");
+    if (!source || !overlay || !sheets) return;
+    sheets.innerHTML = source.innerHTML;
+    document.getElementById("sheetPreviewCount").textContent =
+      `${sheets.querySelectorAll(".print-page").length} sheet(s) · A4 portrait · 10 mm margins`;
+    document.getElementById("sheetPreviewKey").hidden = !sheets.querySelector(".overprint");
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+  };
+  document.addEventListener("click", event => {
+    if (event.target.closest("#sheetPreviewClose")) document.getElementById("sheetPreview").hidden = true;
+  });
+})();
+
+</script>
+<script>
+    const loginPanel = document.getElementById("loginPanel");
+    const appPanel = document.getElementById("appPanel");
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginStatus = document.getElementById("loginStatus");
+
+    const hnInput = document.getElementById("hnInput");
+    const searchButton = document.getElementById("searchButton");
+    const xlsxButton = document.getElementById("xlsxButton");
+    const pdfButton = document.getElementById("pdfButton");
+    const logoutButton = document.getElementById("logoutButton");
+    const statusBox = document.getElementById("status");
+    const patientBox = document.getElementById("patientBox");
+    const tableWrap = document.getElementById("tableWrap");
+    const tabs = document.getElementById("tabs");
+    const sortSelect = document.getElementById("sortSelect");
+    const filterList = document.getElementById("filterList");
+    const filterActions = document.getElementById("filterActions");
+    // Unticked parameters per tab, e.g. {kt_core: Set(["MG"])}. Kept while the page is open.
+    const hiddenColumns = {};
+    const pagination = document.getElementById("pagination");
+    const printMeta = document.getElementById("printMeta");
+    const printAll = document.getElementById("printAll");
+    const menuPanel = document.getElementById("menuPanel");
+    const menuGrid = document.getElementById("menuGrid");
+    const menuTitle = document.getElementById("menuTitle");
+    const backButton = document.getElementById("backButton");
+    const menuLogoutButton = document.getElementById("menuLogoutButton");
+
+    let menus = [];
+    let activeMenu = null;
+    let activeTab = "";
+    let lastHn = "";
+    let lastResult = null;
+    const viewToggle = document.getElementById("viewToggle");
+    let viewMode = "pivot";  // main display: one row per parameter, visits across
+    let latestFirst = true;
+    let currentPage = 1;
+    let pageSizeManuallyChanged = false;
+    let pageSize = window.innerWidth >= 900 ? 15 : 10;
+
+
+    let lastViewportWidth = window.innerWidth;
+    function applyResponsivePageSize() {
+      const width = window.innerWidth;
+      const nextSize = width >= 900 ? 15 : 10;
+      if (!pageSizeManuallyChanged && pageSize !== nextSize) {
+        pageSize = nextSize;
+        currentPage = 1;
+      }
+      if (lastResult && Math.abs(width - lastViewportWidth) >= 40) renderTable(lastResult);
+      lastViewportWidth = width;
+    }
+
+    function formatValue(value) {
+      if (value === null || value === undefined || value === "") return "";
+      return String(value);
+    }
+
+    function escapeHtml(value) {
+      return formatValue(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function readJsonResponse(response) {
+      const responseText = await response.text();
+      if (!responseText) return {};
+
+      try {
+        return JSON.parse(responseText);
+      } catch (_) {
+        const shortText = responseText.slice(0, 300);
+        throw new Error(`Server returned HTTP ${response.status}: ${shortText}`);
+      }
+    }
+
+    function showOnly(panel) {
+      for (const p of [loginPanel, menuPanel, appPanel]) p.classList.toggle("hidden", p !== panel);
+    }
+
+    function showApp() { showOnly(appPanel); }
+    function showLogin() { showOnly(loginPanel); }
+    function showMenu() { showOnly(menuPanel); }
+
+    function clearResults() {
+      lastResult = null;
+      currentPage = 1;
+      patientBox.textContent = "";
+      tableWrap.innerHTML = '<div class="empty">No data loaded.</div>';
+      pagination.classList.add("hidden");
+      statusBox.textContent = "Enter HN and press Search.";
+      renderFilter(null);
+      renderVisitFilter(null);
+      updateRangeCount(null);
+    }
+
+    function renderMenus() {
+      menuGrid.innerHTML = menus.map(menu => `
+        <button class="menu-card" type="button" data-menu="${escapeHtml(menu.id)}">
+          <span class="menu-card-title">${escapeHtml(menu.label)}</span>
+          <span class="menu-card-desc">${escapeHtml(menu.description)}</span>
+          <span class="menu-card-tabs">${menu.groups.map(g => escapeHtml(g.label)).join(" · ")}</span>
+        </button>`).join("");
+    }
+
+    function selectMenu(menuId) {
+      activeMenu = menus.find(menu => menu.id === menuId);
+      if (!activeMenu) return;
+      menuTitle.textContent = activeMenu.label;
+      tabs.innerHTML = activeMenu.groups.map((group, index) =>
+        `<button class="tab${index === 0 ? " active" : ""}" type="button" data-tab="${escapeHtml(group.id)}">${escapeHtml(group.label)}</button>`
+      ).join("");
+      activeTab = activeMenu.groups[0].id;
+      clearResults();
+      showApp();
+      // Keep the HN typed in the other menu and show its results here straight away.
+      if (hnInput.value.trim()) searchLabs();
+      else hnInput.focus();
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      for (const button of tabs.querySelectorAll(".tab")) {
+        button.classList.toggle("active", button.dataset.tab === tab);
+      }
+      if (lastHn) searchLabs();
+    }
+
+    async function loadConfig() {
+      const response = await fetch("/api/config");
+      const data = await readJsonResponse(response);
+      if (!response.ok) throw new Error(data.detail || "Could not load lab groups.");
+      menus = (data.menus || []).filter(menu => menu.groups?.length);
+      if (!menus.length) throw new Error("No lab menus are configured.");
+      renderMenus();
+      showMenu();
+    }
+
+    async function openApp() {
+      try {
+        await loadConfig();
+      } catch (error) {
+        showLogin();
+        loginStatus.textContent = error.message;
+      }
+    }
+
+    function displayLabel(labels, column) {
+      return labels?.[column] || column;
+    }
+
+    function orderedRows(rows) {
+      return latestFirst ? [...rows] : [...rows].reverse();
+    }
+
+    function splitMainTime(value) {
+      const raw = formatValue(value).trim();
+      if (!raw) return {date: "", time: ""};
+      const tIndex = raw.indexOf("T");
+      if (tIndex >= 0) return {date: raw.slice(0, tIndex), time: raw.slice(tIndex + 1)};
+      const spaceIndex = raw.indexOf(" ");
+      if (spaceIndex >= 0 && /^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        return {date: raw.slice(0, spaceIndex), time: raw.slice(spaceIndex + 1)};
+      }
+      return {date: raw, time: ""};
+    }
+
+    function pageInfo(rows) {
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      const start = (currentPage - 1) * pageSize;
+      return {total, totalPages, start, end: Math.min(start + pageSize, total)};
+    }
+
+    function pagedRows(rows) {
+      const ordered = orderedRows(rows);
+      const info = pageInfo(ordered);
+      return {rows: ordered.slice(info.start, info.end), info};
+    }
+
+    function updateViewControls() {
+      viewToggle.checked = viewMode === "pivot";
+      sortSelect.value = latestFirst ? "latest" : "oldest";
+    }
+
+    const META_COLUMNS = ["MAIN_DATE", "MAIN_TIME", "OPDIPD"];
+
+    function labColumns(result) {
+      return result.columns.filter(column => !META_COLUMNS.includes(column));
+    }
+
+    function hiddenFor(tab) {
+      return hiddenColumns[tab] || (hiddenColumns[tab] = new Set());
+    }
+
+    // Columns to draw: date/time/visit plus the lab parameters still ticked.
+    function shownColumns(result) {
+      const hidden = hiddenFor(result.tab);
+      return result.columns.filter(column => META_COLUMNS.includes(column) || !hidden.has(column));
+    }
+
+    function renderFilter(result) {
+      if (!result) {
+        filterList.innerHTML = '<span class="control-label">Search an HN to choose parameters.</span>';
+        filterActions.classList.add("hidden");
+        return;
+      }
+      const hidden = hiddenFor(result.tab);
+      const chip = column => `
+        <label class="filter-chip">
+          <input type="checkbox" data-column="${escapeHtml(column)}" ${hidden.has(column) ? "" : "checked"}>
+          ${escapeHtml(displayLabel(result.labels, column))}
+        </label>`;
+      const sections = resultSections(result);
+      filterList.classList.toggle("sectioned", sections.length > 1);
+      if (sections.length > 1) {
+        // One line per section; the section checkbox ticks/unticks the whole group.
+        filterList.innerHTML = sections.map((section, index) => `
+          <div class="filter-section">
+            <label class="filter-section-label">
+              <input type="checkbox" data-section="${index}">
+              ${escapeHtml(section.label)}
+            </label>
+            ${section.columns.map(chip).join("")}
+          </div>`).join("");
+        syncSectionBoxes(result);
+      } else {
+        filterList.innerHTML = labColumns(result).map(chip).join("");
+      }
+      filterActions.classList.remove("hidden");
+    }
+
+    // Sections from the server, limited to columns the result really has.
+    // Lab columns not listed in any section go into a trailing "Other" section.
+    function resultSections(result) {
+      const available = new Set(labColumns(result));
+      const sections = (result.sections || [])
+        .map(s => ({label: s.label, columns: s.columns.filter(c => available.has(c))}))
+        .filter(s => s.columns.length);
+      const listed = new Set(sections.flatMap(s => s.columns));
+      const other = [...available].filter(c => !listed.has(c));
+      if (sections.length && other.length) sections.push({label: "Other", columns: other});
+      return sections;
+    }
+
+    function syncSectionBoxes(result) {
+      const hidden = hiddenFor(result.tab);
+      resultSections(result).forEach((section, index) => {
+        const box = filterList.querySelector(`input[data-section="${index}"]`);
+        if (!box) return;
+        const shown = section.columns.filter(c => !hidden.has(c)).length;
+        box.checked = shown === section.columns.length;
+        box.indeterminate = shown > 0 && shown < section.columns.length;
+      });
+    }
+
+    // Pivot body rows, with a heading row before each section when the tab has sections.
+    // screen = true only for the on-screen table: then compact mode hides tests with no
+    // result in the visits shown, and section headings fold their tests away.
+    // Printed sheets never use it, so the paper grid stays fixed.
+    function pivotBody(parameterColumns, rows, labels, screen = false) {
+      let stripe = 0;
+      const row = column => {
+        const values = rows.map(r => `<td${printInk ? inkClass(r) : ""}>${escapeHtml(r[column])}</td>`).join("");
+        return `<tr${screen && compactOn && (stripe++ % 2) ? ' class="alt"' : ""}><th title="${escapeHtml(displayLabel(labels, column))}">${escapeHtml(displayLabel(labels, column))}</th>${values}</tr>`;
+      };
+      const hasValue = column => rows.some(r => formatValue(r[column]) !== "");
+      const keep = cols => (screen && compactOn) ? cols.filter(hasValue) : cols;
+      const source = sectionSource || lastResult;
+      const sections = source ? resultSections(source) : [];
+      if (sections.length < 2) return keep(parameterColumns).map(row).join("");
+      const wanted = new Set(parameterColumns);
+      return sections.map(section => {
+        const cols = keep(section.columns.filter(c => wanted.has(c)));
+        if (!cols.length) return "";
+        if (!screen) {
+          return `<tr class="section-row"><th colspan="${rows.length + 1}">${escapeHtml(section.label)}</th></tr>` + cols.map(row).join("");
+        }
+        const key = `${source.tab}:${section.label}`;
+        const open = !collapsedSections.has(key);
+        const head = `<tr class="section-row"><th colspan="${rows.length + 1}">
+          <button type="button" class="section-toggle" data-section-key="${escapeHtml(key)}" aria-expanded="${open}">
+            <span class="caret" aria-hidden="true">▾</span>${escapeHtml(section.label)}
+            <span class="section-count">· ${cols.length} test${cols.length === 1 ? "" : "s"}${open ? "" : " hidden"}</span>
+          </button></th></tr>`;
+        return head + (open ? cols.map(row).join("") : "");
+      }).join("");
+    }
+
+    function visibleOriginalColumns(columns) {
+      const labs = columns.filter(column => !["MAIN_DATE", "MAIN_TIME", "OPDIPD"].includes(column));
+      return ["MAIN_TIME", ...labs];  // Visit (OPDIPD) is shown inside the Date / Time cell
+    }
+
+    function renderMainTime(value, visit = "") {
+      const part = splitMainTime(value);
+      const secondLine = [part.time, formatValue(visit)].filter(Boolean).join("  ");
+      return `<span class="dt-date">${escapeHtml(part.date)}</span><span class="dt-time">${escapeHtml(secondLine)}</span>`;
+    }
+
+    function renderOriginalTable(columns, rows, labels) {
+      const displayColumns = visibleOriginalColumns(columns);
+      const page = pagedRows(rows);
+      const thead = displayColumns.map(column => {
+        const label = column === "MAIN_TIME" ? "Date / Time" : displayLabel(labels, column);
+        return `<th>${escapeHtml(label)}</th>`;
+      }).join("");
+      const tbody = page.rows.map(row => {
+        const cells = displayColumns.map(column => {
+          if (column === "MAIN_TIME") return `<td class="datetime-cell">${renderMainTime(row.MAIN_TIME, row.OPDIPD)}</td>`;
+          return `<td>${escapeHtml(row[column])}</td>`;
+        }).join("");
+        return `<tr>${cells}</tr>`;
+      }).join("");
+      return {html: `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`, info: page.info};
+    }
+
+    function encounterHeading(row) {
+      const part = splitMainTime(row.MAIN_TIME);
+      return {date: part.date, time: part.time, visit: formatValue(row.OPDIPD)};
+    }
+
+    function renderPivotTable(columns, rows, labels) {
+      const metadataColumns = new Set(["MAIN_DATE", "MAIN_TIME", "OPDIPD"]);
+      const parameterColumns = columns.filter(column => !metadataColumns.has(column));
+      const page = pagedRows(rows);
+      const dateHeaders = page.rows.map(row => {
+        const heading = encounterHeading(row);
+        const secondLine = [compactOn ? heading.time.slice(0, 5) : heading.time, heading.visit].filter(Boolean).join("  ");
+        return `<th class="datetime-head"><span class="dt-date">${escapeHtml(heading.date)}</span><span class="dt-time">${escapeHtml(secondLine)}</span></th>`;
+      }).join("");
+      const body = pivotBody(parameterColumns, page.rows, labels, true);
+      return {html: `<table class="pivot-table${compactOn ? " compact" : ""}"><thead><tr><th>Parameter</th>${dateHeaders}</tr></thead><tbody>${body}</tbody></table>`, info: page.info};
+    }
+
+    function renderPagination(info) {
+      if (!lastResult || !info.total) { pagination.classList.add("hidden"); pagination.innerHTML = ""; return; }
+      pagination.classList.remove("hidden");
+      const firstPage = Math.max(1, Math.min(currentPage - 2, info.totalPages - 4));
+      const lastPage = Math.min(info.totalPages, firstPage + 4);
+      let pages = "";
+      for (let p = firstPage; p <= lastPage; p++) {
+        pages += `<button type="button" class="${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+      }
+      pagination.innerHTML = `
+        <div class="pagination-controls">
+          <button type="button" data-page="prev" ${currentPage === 1 ? "disabled" : ""}>‹ Prev</button>
+          ${pages}
+          <button type="button" data-page="next" ${currentPage === info.totalPages ? "disabled" : ""}>Next ›</button>
+          <span class="control-label">Page ${currentPage} / ${info.totalPages}</span>
+        </div>
+        <div class="page-size-control">
+          <span class="control-label">Items per table / PDF page</span>
+          <select id="pageSizeSelect">${[10, 15, 20].map(n => `<option value="${n}" ${pageSize === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+          <span class="control-label">Showing ${info.start + 1}-${info.end} of ${info.total}</span>
+        </div>`;
+    }
+
+    // ---- Date range + OPD/IPD filter (screen and Excel only; printing always uses every visit) ----
+    const dateFromInput = document.getElementById("dateFrom");
+    const dateToInput = document.getElementById("dateTo");
+    const visitFilter = document.getElementById("visitFilter");
+    const rangeCount = document.getElementById("rangeCount");
+    const compactToggle = document.getElementById("compactToggle");
+    const compactLabel = document.getElementById("compactLabel");
+    const hiddenVisits = new Set();       // visit types unticked, e.g. "IPD"
+    const collapsedSections = new Set();  // "tab:section" folded in the table
+    let compactOn = storeGetEarly("labCompact") !== "0";
+
+    function storeGetEarly(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    const visitType = row => formatValue(row.OPDIPD) || "Other";
+
+    function visibleRows(result) {
+      const from = dateFromInput.value, to = dateToInput.value;
+      return result.rows.filter(row => {
+        const date = splitMainTime(row.MAIN_TIME).date;
+        if (from && date < from) return false;
+        if (to && date > to) return false;
+        return !hiddenVisits.has(visitType(row));
+      });
+    }
+
+    function filterActive() {
+      return !!(dateFromInput.value || dateToInput.value || hiddenVisits.size);
+    }
+
+    function renderVisitFilter(result) {
+      if (!result || !result.rows.length) { visitFilter.innerHTML = '<span class="control-label">—</span>'; return; }
+      const counts = {};
+      for (const row of result.rows) counts[visitType(row)] = (counts[visitType(row)] || 0) + 1;
+      const types = Object.keys(counts).sort((a, b) => ["OPD", "IPD"].indexOf(a) - ["OPD", "IPD"].indexOf(b));
+      visitFilter.innerHTML = types.map(type => `
+        <label class="filter-chip">
+          <input type="checkbox" data-visit="${escapeHtml(type)}" ${hiddenVisits.has(type) ? "" : "checked"}>
+          ${escapeHtml(type)} <span class="control-label">(${counts[type]})</span>
+        </label>`).join("");
+    }
+
+    function updateRangeCount(result) {
+      if (!result || !result.rows.length) { rangeCount.textContent = ""; rangeCount.className = "range-count"; return; }
+      const shown = visibleRows(result).length;
+      rangeCount.textContent = filterActive() ? `Showing ${shown} of ${result.rows.length} visits` : `${result.rows.length} visits`;
+      rangeCount.className = "range-count" + (filterActive() ? " filtered" : "");
+    }
+
+    function updateCompactControl() {
+      compactToggle.checked = compactOn;
+      compactToggle.disabled = viewMode !== "pivot";
+      compactLabel.classList.toggle("disabled", viewMode !== "pivot");
+    }
+
+    function rerender() {
+      currentPage = 1;
+      if (lastResult) renderTable(lastResult);
+    }
+
+    function renderTable(result) {
+      const {patient, labels = {}} = result;
+      const rows = visibleRows(result);
+      const columns = shownColumns(result);
+      updateRangeCount(result);
+      if (result.rows.length && !rows.length) {
+        patientBox.innerHTML = `<span>${escapeHtml(patient.name)}</span><span class="patient-hn">HN ${escapeHtml(patient.hn)}</span>`;
+        tableWrap.innerHTML = '<div class="empty">No visits match the date / visit filter. Widen the dates or tick OPD and IPD.</div>';
+        pagination.classList.add("hidden");
+        return;
+      }
+      if (!rows.length) {
+        patientBox.textContent = "";
+        tableWrap.innerHTML = '<div class="empty">No result found for this HN.</div>';
+        pagination.classList.add("hidden");
+        return;
+      }
+      patientBox.innerHTML = `<span>${escapeHtml(patient.name)}</span><span class="patient-hn">HN ${escapeHtml(patient.hn)}</span>`;
+      const rendered = viewMode === "pivot" ? renderPivotTable(columns, rows, labels) : renderOriginalTable(columns, rows, labels);
+      tableWrap.innerHTML = rendered.html;
+      renderPagination(rendered.info);
+      printMeta.innerHTML = `<h2>Lab result —${escapeHtml(result.label)}</h2><div><strong>HN:</strong> ${escapeHtml(patient.hn)} &nbsp; <strong>Patient:</strong> ${escapeHtml(patient.name)}</div><div>Page ${currentPage} of ${rendered.info.totalPages} · ${rendered.info.start + 1}-${rendered.info.end} of ${rendered.info.total} encounters</div>`;
+    }
+
+    // ---- Print-only table renderers ----
+    // While a sheet is being built, printInk(row) says whether that visit should print
+    // ("ink"); null means print everything. Empty slots are plain {} rows.
+    let printInk = null;
+    const inkClass = (row, extra = "") => {
+      const names = [extra, printInk && printInk(row) ? "ink" : ""].filter(Boolean).join(" ");
+      return names ? ` class="${names}"` : "";
+    };
+
+    // Compact date for narrow printed columns: 20/11/26, 08:30, OPD.
+    function printHeading(row) {
+      const part = splitMainTime(row.MAIN_TIME);
+      const [y, m, d] = part.date.split("-");
+      return {
+        date: d ? `${d}/${m}/${y.slice(2)}` : "",
+        time: part.time.slice(0, 5),
+        visit: formatValue(row.OPDIPD),
+      };
+    }
+
+    function renderOriginalTableFromRows(columns, rows, labels) {
+      const displayColumns = visibleOriginalColumns(columns);
+      const thead = displayColumns.map(column => {
+        const label = column === "MAIN_TIME" ? "Date / Time" : displayLabel(labels, column);
+        return `<th>${escapeHtml(label)}</th>`;
+      }).join("");
+      const tbody = rows.map(row => {
+        const cells = displayColumns.map(column => {
+          if (column === "MAIN_TIME") {
+            const h = printHeading(row);
+            return `<td class="datetime-cell">${escapeHtml([h.date, h.time, h.visit].filter(Boolean).join(" "))}</td>`;
+          }
+          return `<td>${escapeHtml(row[column])}</td>`;
+        }).join("");
+        return `<tr${inkClass(row)}>${cells}</tr>`;
+      }).join("");
+      return `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+    }
+
+    function renderPivotTableFromRows(columns, rows, labels) {
+      const metadataColumns = new Set(["MAIN_DATE", "MAIN_TIME", "OPDIPD"]);
+      const parameterColumns = columns.filter(column => !metadataColumns.has(column));
+      const dateHeaders = rows.map(row => {
+        const h = printHeading(row);
+        return `<th${inkClass(row, "datetime-head")}><span class="dt-date">${escapeHtml(h.date)}</span><span class="dt-time">${escapeHtml(h.time)}</span><span class="dt-visit">${escapeHtml(h.visit)}</span></th>`;
+      }).join("");
+      const body = pivotBody(parameterColumns, rows, labels);
+      return `<table class="pivot-table"><thead><tr><th>Parameter</th>${dateHeaders}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    // ---------- Print menu ----------
+    // Visits are cut into fixed sheets counted from the patient's OLDEST visit.
+    // A sheet holds 1 or 2 rows (tables) of N visits: with 2 rows of 10, sheet 1 is
+    // visits 1-20 (row 1: 1-10, row 2: 11-20), sheet 2 is visits 21-40, and so on.
+    // New visits only ever land on the last sheet, so staff reprint just that sheet
+    // (and any new ones after it) and replace the old one in the chart.
+    const BLOCK_SIZE_KEY = "labPrintBlockSize";
+    const ROWS_KEY = "labPrintRowsPerSheet";
+    const BLOCK_SIZES = [10, 12, 15];
+    const storeGet = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+    const storeSet = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { /* not saved */ } };
+    let blockSize = BLOCK_SIZES.includes(Number(storeGet(BLOCK_SIZE_KEY))) ? Number(storeGet(BLOCK_SIZE_KEY)) : 10;
+    let rowsPerSheet = [1, 2].includes(Number(storeGet(ROWS_KEY))) ? Number(storeGet(ROWS_KEY)) : 2;
+    const sheetSize = () => blockSize * rowsPerSheet;
+    // What to do with a sheet that already has some visits on paper:
+    // "overprint" = feed it back in and print only the new visits; "replace" = full new sheet.
+    const PARTIAL_KEY = "labPrintPartialMode";
+    let partialMode = storeGet(PARTIAL_KEY) === "replace" ? "replace" : "overprint";
+    // The printed grid depends on these; if they change, old sheets no longer line up.
+    const gridSignature = () => [viewMode, ...printColumns(printResult)].join(",");
+
+    const printHiddenKey = tab => `labPrintHidden:${tab}`;
+    function printHidden(tab) {
+      try { return new Set(JSON.parse(storeGet(printHiddenKey(tab)) || "[]")); }
+      catch (_) { return new Set(); }
+    }
+    function savePrintHidden(tab, hidden) {
+      storeSet(printHiddenKey(tab), JSON.stringify([...hidden]));
+    }
+    // Columns that go on paper: date/time/visit plus the tests ticked in the print menu.
+    function printColumns(result) {
+      const hidden = printHidden(result.tab);
+      return result.columns.filter(c => META_COLUMNS.includes(c) || !hidden.has(c));
+    }
+    const layoutText = (size = blockSize, rows = rowsPerSheet) => `${rows} row${rows > 1 ? "s" : ""} × ${size} visits`;
+    let printBlocks = [];
+    let pendingPrint = null;
+    // The print menu has its own lab choice and test ticks, separate from the screen.
+    // Tests to print are remembered per lab on this computer, so the printed grid
+    // stays the same from one visit to the next.
+    let printResult = null;
+    let sectionSource = null;  // which result pivotBody takes its section headings from
+
+    const printMenu = document.getElementById("printMenu");
+    const printSub = document.getElementById("printSub");
+    const printLast = document.getElementById("printLast");
+    const blockList = document.getElementById("blockList");
+    const blockSizeSelect = document.getElementById("blockSizeSelect");
+    const rowsPerSheetSelect = document.getElementById("rowsPerSheetSelect");
+    const partialModeSelect = document.getElementById("partialModeSelect");
+    const printLabSelect = document.getElementById("printLabSelect");
+    const printTests = document.getElementById("printTests");
+    const printSummary = document.getElementById("printSummary");
+    const printChoose = document.getElementById("printChoose");
+    const printConfirm = document.getElementById("printConfirm");
+    const printConfirmText = document.getElementById("printConfirmText");
+
+    const visitKey = row => formatValue(row.MAIN_TIME);
+    const visitDate = row => splitMainTime(row.MAIN_TIME).date;
+    const today = () => {  // local date, YYYY-MM-DD
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    function oldestFirst(rows) {
+      return [...rows].sort((a, b) => visitKey(a).localeCompare(visitKey(b)));
+    }
+
+    function makeBlocks(rows) {
+      const ordered = oldestFirst(rows);
+      const blocks = [];
+      for (let start = 0; start < ordered.length; start += sheetSize()) {
+        blocks.push({index: blocks.length, start, rows: ordered.slice(start, start + sheetSize())});
+      }
+      return blocks;
+    }
+
+    // What was last printed for this patient + tab, saved in this browser.
+    function printRecordKey(result) {
+      return `labPrint:${result.patient.hn}:${result.tab}`;
+    }
+
+    function readPrintRecord(result) {
+      try { return JSON.parse(localStorage.getItem(printRecordKey(result)) || "null"); }
+      catch (_) { return null; }
+    }
+
+    // The paper date decides what is "already on paper". Staff type the latest visit
+    // date on the last sheet in the chart (that sheet may come from the old system);
+    // if this computer printed before, the box starts with that date.
+    const paperDateInput = () => document.getElementById("paperDate");
+    const paperDate = () => (paperDateInput().value || "").trim();
+    const isNew = row => !paperDate() || visitDate(row) > paperDate();
+
+    function firstNewBlock() {
+      for (const block of printBlocks) {
+        if (block.rows.some(isNew)) return block.index;
+      }
+      return -1;  // everything is already on paper
+    }
+
+    function pickBlocks(mode) {
+      const from = mode === "all" ? 0 : mode === "none" ? -1 : firstNewBlock();
+      for (const box of blockList.querySelectorAll("input[data-block]")) {
+        box.checked = from >= 0 && Number(box.dataset.block) >= from;
+      }
+      updatePrintSummary();
+    }
+
+    function updatePrintSummary() {
+      const chosen = blockList.querySelectorAll("input[data-block]:checked").length;
+      printSummary.textContent = chosen ? `${chosen} page(s) selected` : "No page selected";
+      document.getElementById("printGo").disabled = !chosen;
+    }
+
+    // Explains, in plain words, what to print and which paper sheet to replace.
+    function renderPaperHelp() {
+      const record = readPrintRecord(printResult);
+      const sizeChanged = record && record.blockSize &&
+        (record.blockSize !== blockSize || (record.rowsPerSheet || 1) !== rowsPerSheet);
+      const gridChanged = record && record.grid && record.grid !== gridSignature();
+      const notes = [];
+      if (!paperDate()) {
+        notes.push("No date on paper entered — every visit counts as new, so all pages are selected.");
+      } else {
+        const ordered = printBlocks.flatMap(b => b.rows);
+        const nextIndex = ordered.findIndex(isNew);
+        if (nextIndex < 0) {
+          notes.push(`All ${ordered.length} visits are on or before ${paperDate()}, so they are already on paper. Nothing new to print.`);
+        } else {
+          const block = printBlocks[Math.floor(nextIndex / sheetSize())];
+          const onPaper = block.rows.filter(row => !isNew(row)).length;
+          notes.push(`First visit not on paper: ${visitDate(ordered[nextIndex])} (visit ${nextIndex + 1}), on page ${block.index + 1}.`);
+          const newHere = block.rows.length - onPaper;
+          if (!onPaper) notes.push(`Page ${block.index + 1} starts fresh — load blank paper and add it after the last sheet.`);
+          else if (partialMode === "overprint") notes.push(
+            `Page ${block.index + 1} already has ${onPaper} visit(s) on paper. Put that sheet back in the printer the same way up: ` +
+            `only the ${newHere} new visit(s) print, into its empty columns. Later pages print on blank paper.`);
+          else notes.push(`Page ${block.index + 1} repeats ${onPaper} visit(s) already on paper — print it on blank paper and replace the older sheet.`);
+        }
+      }
+      if (record) notes.push(`This computer last printed on ${record.printedAt}.`);
+      if (sizeChanged) notes.push(`Warning: that print used ${layoutText(record.blockSize, record.rowsPerSheet || 1)} per sheet; a different layout moves the sheet breaks.`);
+      if (gridChanged) notes.push("Warning: that print showed different tests or a different view, so new visits would not line up with the old sheet. Use the same filter and view, or print a full new sheet.");
+      printLast.className = "print-last" + (sizeChanged || gridChanged ? " warn" : "");
+      printLast.innerHTML = notes.map(n => `<div>${escapeHtml(n)}</div>`).join("");
+    }
+
+    function renderBlockList() {
+      blockList.innerHTML = printBlocks.map(block => {
+        const first = block.rows[0], last = block.rows[block.rows.length - 1];
+        const newCount = block.rows.filter(isNew).length;
+        const paperCount = block.rows.length - newCount;
+        const tags = [];
+        if (paperDate() && newCount) tags.push(`<span class="tag new">${newCount} new</span>`);
+        if (paperCount) tags.push(`<span class="tag printed">${paperCount === block.rows.length ? "on paper" : paperCount + " on paper"}</span>`);
+        if (block.rows.length < sheetSize()) tags.push(`<span class="tag">${block.rows.length} of ${sheetSize()}</span>`);
+        return `
+          <label class="block-item">
+            <input type="checkbox" data-block="${block.index}">
+            <span class="block-name">Page ${block.index + 1}</span>
+            <span class="block-dates">${escapeHtml(visitDate(first))} → ${escapeHtml(visitDate(last))}
+              <span class="control-label">· visits ${block.start + 1}–${block.start + block.rows.length}</span></span>
+            <span class="block-tags">${tags.join("")}</span>
+          </label>`;
+      }).join("");
+    }
+
+    // Re-run whenever the paper date or page size changes.
+    function refreshPrintChoice() {
+      renderPaperHelp();
+      renderBlockList();
+      pickBlocks("new");
+    }
+
+    function renderPrintMenu() {
+      const result = printResult;
+      const record = readPrintRecord(result);
+      printBlocks = makeBlocks(result.rows);
+      blockSizeSelect.value = String(blockSize);
+      rowsPerSheetSelect.value = String(rowsPerSheet);
+      partialModeSelect.value = partialMode;
+      printSub.textContent = `${activeMenu ? activeMenu.label + " · " : ""}${result.label} · ${result.patient.name} (HN ${result.patient.hn}) · ${result.rows.length} visits`;
+      renderPrintTests();
+      refreshPrintChoice();
+    }
+
+    // Test checkboxes for the chosen lab, grouped by section like the screen filter.
+    function renderPrintTests() {
+      const result = printResult;
+      const hidden = printHidden(result.tab);
+      const chip = column => `
+        <label class="filter-chip">
+          <input type="checkbox" data-print-column="${escapeHtml(column)}" ${hidden.has(column) ? "" : "checked"}>
+          ${escapeHtml(displayLabel(result.labels, column))}
+        </label>`;
+      const sections = resultSections(result);
+      printTests.classList.toggle("sectioned", sections.length > 1);
+      printTests.innerHTML = sections.length > 1
+        ? sections.map((section, index) => `
+            <div class="filter-section">
+              <label class="filter-section-label">
+                <input type="checkbox" data-print-section="${index}">
+                ${escapeHtml(section.label)}
+              </label>
+              ${section.columns.map(chip).join("")}
+            </div>`).join("")
+        : labColumns(result).map(chip).join("");
+      resultSections(result).forEach((section, index) => {
+        const box = printTests.querySelector(`input[data-print-section="${index}"]`);
+        if (!box) return;
+        const shown = section.columns.filter(c => !hidden.has(c)).length;
+        box.checked = shown === section.columns.length;
+        box.indeterminate = shown > 0 && shown < section.columns.length;
+      });
+      const shownCount = labColumns(result).filter(c => !hidden.has(c)).length;
+      document.getElementById("printLabStatus").textContent = `${shownCount} of ${labColumns(result).length} tests`;
+    }
+
+    function renderPrintLabOptions() {
+      const groups = activeMenu ? activeMenu.groups : [];
+      printLabSelect.innerHTML = groups.map(g =>
+        `<option value="${escapeHtml(g.id)}">${escapeHtml(g.label)}</option>`).join("");
+      printLabSelect.value = printResult.tab;
+    }
+
+    function preparePaperDate() {
+      // Start with the date this computer last printed up to for this lab; staff overwrite
+      // it with the date on the paper sheet when the paper came from somewhere else.
+      const record = readPrintRecord(printResult);
+      paperDateInput().value = record ? record.lastVisit.slice(0, 10) : "";
+    }
+
+    async function choosePrintLab(tab) {
+      if (printResult && printResult.tab === tab) return;
+      const status = document.getElementById("printLabStatus");
+      status.textContent = "Loading...";
+      try {
+        const data = tab === lastResult.tab ? lastResult : await (async () => {
+          const params = new URLSearchParams({hn: lastResult.patient.hn, tab});
+          const response = await fetch(`/api/labs?${params.toString()}`);
+          const json = await readJsonResponse(response);
+          if (!response.ok) throw new Error(json.detail || "Could not load this lab.");
+          return json;
+        })();
+        printResult = data;
+        if (!data.rows.length) {
+          blockList.innerHTML = '<div class="empty">No results for this lab.</div>';
+          renderPrintTests();
+          printLast.textContent = "";
+          updatePrintSummary();
+          return;
+        }
+        preparePaperDate();
+        renderPrintMenu();
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    function openPrintMenu() {
+      if (!lastResult || !lastResult.rows.length) { statusBox.textContent = "Search a patient before printing."; return; }
+      printChoose.classList.remove("hidden");
+      printConfirm.classList.add("hidden");
+      // Start on the lab shown on screen; staff can pick another lab in the menu.
+      printResult = lastResult;
+      renderPrintLabOptions();
+      preparePaperDate();
+      renderPrintMenu();
+      printMenu.classList.remove("hidden");
+      document.getElementById("printGo").focus();
+    }
+
+    function closePrintMenu() {
+      printMenu.classList.add("hidden");
+      pendingPrint = null;
+    }
+
+    function buildPrintPages(result, blocks) {
+      const {patient, labels = {}} = result;
+      const columns = printColumns(result);
+      sectionSource = result;
+      const total = result.rows.length;
+      const title = `${activeMenu ? activeMenu.label + " · " : ""}${result.label}`;
+      const overprintMode = partialMode === "overprint" && !!paperDate();
+      printAll.innerHTML = blocks.map(block => {
+        // A sheet that already has visits on paper is overprinted: only new visits get ink.
+        const overprint = overprintMode && block.rows.some(row => !isNew(row));
+        printInk = overprint ? (row => !!row.MAIN_TIME && isNew(row)) : null;
+        let rowsHtml = "";
+        // Always draw every row with exactly blockSize slots, empty or not, so the grid
+        // never moves between prints.
+        for (let r = 0; r < rowsPerSheet; r++) {
+          const slotStart = block.start + r * blockSize;
+          const chunk = block.rows.slice(r * blockSize, (r + 1) * blockSize);
+          while (chunk.length < blockSize) chunk.push({});
+          const table = viewMode === "pivot"
+            ? renderPivotTableFromRows(columns, chunk, labels)
+            : renderOriginalTableFromRows(columns, chunk, labels);
+          rowsHtml += `<div class="print-row"><div class="print-row-label">Visits ${slotStart + 1}–${slotStart + blockSize}</div><div class="table-wrap-print">${table}</div></div>`;
+        }
+        printInk = null;
+        sectionSource = null;
+        return `
+          <section class="print-page${overprint ? " overprint" : ""}">
+            <div class="print-page-header">
+              <h2>Lab result — ${escapeHtml(title)}</h2>
+              <div><strong>Patient:</strong> ${escapeHtml(patient.name)} &nbsp; <strong>HN:</strong> ${escapeHtml(patient.hn)}</div>
+              <div>Page ${block.index + 1} · Visits ${block.start + 1}–${block.start + sheetSize()} · ${layoutText()} per sheet · oldest → latest · printed ${today()}</div>
+            </div>
+            ${rowsHtml}
+          </section>`;
+      }).join("");
+    }
+
+    function printSelected() {
+      const chosen = [...blockList.querySelectorAll("input[data-block]:checked")]
+        .map(box => printBlocks[Number(box.dataset.block)]);
+      if (!chosen.length) return;
+      buildPrintPages(printResult, chosen);
+      window.print();
+      // The browser can't tell us whether the user pressed Print or Cancel, so ask.
+      const lastRow = chosen[chosen.length - 1].rows.slice(-1)[0];
+      pendingPrint = {result: printResult, lastVisit: visitKey(lastRow)};
+      printConfirmText.textContent =
+        `Did page(s) ${chosen.map(b => b.index + 1).join(", ")} print? ` +
+        `If yes, next time "Last date on paper" will start at ${visitDate(lastRow)}.`;
+      printChoose.classList.add("hidden");
+      printConfirm.classList.remove("hidden");
+    }
+
+    function markPrinted() {
+      if (pendingPrint) {
+        const old = readPrintRecord(pendingPrint.result);
+        // Reprinting an older page never moves the "last printed" point backwards.
+        const lastVisit = old && old.lastVisit > pendingPrint.lastVisit ? old.lastVisit : pendingPrint.lastVisit;
+        storeSet(printRecordKey(pendingPrint.result),
+          JSON.stringify({lastVisit, blockSize, rowsPerSheet, grid: gridSignature(), printedAt: today()}));
+        statusBox.textContent = "Marked as printed.";
+      }
+      closePrintMenu();
+    }
+
+    async function checkLogin() {
+      const response = await fetch("/api/me");
+      if (response.ok) {
+        const me = await readJsonResponse(response);
+        // Testing mode (APP_SKIP_LOGIN=1): no login, so no Logout buttons either.
+        if (me.skip_login) for (const b of [logoutButton, menuLogoutButton]) b.classList.add("hidden");
+        await openApp();
+      }
+      else showLogin();
+    }
+
+    async function login(event) {
+      event.preventDefault();
+      loginStatus.textContent = "Logging in...";
+
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            username: usernameInput.value,
+            password: passwordInput.value
+          })
+        });
+        const data = await readJsonResponse(response);
+        if (!response.ok) throw new Error(data.detail || "Login failed");
+        passwordInput.value = "";
+        await openApp();
+      } catch (error) {
+        loginStatus.textContent = error.message;
+      }
+    }
+
+    async function logout() {
+      await fetch("/api/logout", {method: "POST"});
+      lastHn = "";
+      lastResult = null;
+      patientBox.textContent = "";
+      tableWrap.innerHTML = '<div class="empty">No data loaded.</div>';
+      showLogin();
+    }
+
+    async function searchLabs() {
+      const hn = hnInput.value.trim();
+      if (!hn || !activeTab) return;
+
+      lastHn = hn;
+      currentPage = 1;
+      statusBox.textContent = "Loading...";
+      patientBox.textContent = "";
+      tableWrap.innerHTML = '<div class="empty">Loading data...</div>';
+
+      try {
+        const params = new URLSearchParams({hn, tab: activeTab});
+        const response = await fetch(`/api/labs?${params.toString()}`);
+        const data = await readJsonResponse(response);
+        if (response.status === 401) {
+          showLogin();
+          throw new Error("Login required.");
+        }
+        if (!response.ok) throw new Error(data.detail || "Request failed");
+
+        lastResult = data;
+        renderVisitFilter(data);
+        renderFilter(data);
+        renderTable(data);
+        statusBox.textContent = `${data.label}: found ${data.rows.length} row(s).`;
+      } catch (error) {
+        patientBox.textContent = "";
+        tableWrap.innerHTML = '<div class="empty">Cannot load data.</div>';
+        statusBox.textContent = error.message;
+      }
+    }
+
+    function exportXlsx() {
+      const hn = hnInput.value.trim();
+      if (!hn) {
+        statusBox.textContent = "Enter HN before export.";
+        return;
+      }
+      const params = new URLSearchParams({hn, tab: activeTab});
+      // Export only the ticked parameters (same as the screen).
+      if (lastResult && lastResult.tab === activeTab && hiddenFor(activeTab).size) {
+        params.set("cols", labColumns(lastResult).filter(c => !hiddenFor(activeTab).has(c)).join(","));
+      }
+      if (dateFromInput.value) params.set("date_from", dateFromInput.value);
+      if (dateToInput.value) params.set("date_to", dateToInput.value);
+      if (hiddenVisits.size) params.set("hide_visits", [...hiddenVisits].join(","));
+      window.location.href = `/export.xlsx?${params.toString()}`;
+    }
+
+    function exportPdf() {
+      openPrintMenu();
+    }
+
+    blockSizeSelect.addEventListener("change", () => {
+      blockSize = Number(blockSizeSelect.value) || 10;
+      storeSet(BLOCK_SIZE_KEY, String(blockSize));
+      renderPrintMenu();
+    });
+    printLabSelect.addEventListener("change", () => choosePrintLab(printLabSelect.value));
+    printTests.addEventListener("change", event => {
+      const hidden = printHidden(printResult.tab);
+      const sectionBox = event.target.closest("input[data-print-section]");
+      const box = event.target.closest("input[data-print-column]");
+      if (sectionBox) {
+        const section = resultSections(printResult)[Number(sectionBox.dataset.printSection)];
+        if (section) section.columns.forEach(c => sectionBox.checked ? hidden.delete(c) : hidden.add(c));
+      } else if (box) {
+        if (box.checked) hidden.delete(box.dataset.printColumn); else hidden.add(box.dataset.printColumn);
+      } else return;
+      savePrintHidden(printResult.tab, hidden);
+      renderPrintTests();
+      refreshPrintChoice();
+    });
+    document.querySelector(".print-lab-head").addEventListener("click", event => {
+      const button = event.target.closest("button[data-print-tests]");
+      if (!button || !printResult) return;
+      const hidden = button.dataset.printTests === "none" ? new Set(labColumns(printResult)) : new Set();
+      savePrintHidden(printResult.tab, hidden);
+      renderPrintTests();
+      refreshPrintChoice();
+    });
+    partialModeSelect.addEventListener("change", () => {
+      partialMode = partialModeSelect.value === "replace" ? "replace" : "overprint";
+      storeSet(PARTIAL_KEY, partialMode);
+      refreshPrintChoice();
+    });
+    rowsPerSheetSelect.addEventListener("change", () => {
+      rowsPerSheet = Number(rowsPerSheetSelect.value) === 1 ? 1 : 2;
+      storeSet(ROWS_KEY, String(rowsPerSheet));
+      renderPrintMenu();
+    });
+    blockList.addEventListener("change", updatePrintSummary);
+    document.getElementById("paperDate").addEventListener("change", refreshPrintChoice);
+    document.getElementById("paperDateClear").addEventListener("click", () => {
+      paperDateInput().value = "";
+      refreshPrintChoice();
+    });
+    document.querySelector(".print-quick").addEventListener("click", event => {
+      const button = event.target.closest("button[data-pick]");
+      if (button) pickBlocks(button.dataset.pick);
+    });
+    document.getElementById("printGo").addEventListener("click", printSelected);
+    document.getElementById("printCancel").addEventListener("click", closePrintMenu);
+    document.getElementById("printClose").addEventListener("click", closePrintMenu);
+    document.getElementById("printDone").addEventListener("click", markPrinted);
+    document.getElementById("printNotDone").addEventListener("click", closePrintMenu);
+    printMenu.addEventListener("click", event => { if (event.target === printMenu) closePrintMenu(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !printMenu.classList.contains("hidden")) closePrintMenu();
+    });
+
+    loginForm.addEventListener("submit", login);
+    searchButton.addEventListener("click", searchLabs);
+    xlsxButton.addEventListener("click", exportXlsx);
+    pdfButton.addEventListener("click", exportPdf);
+    logoutButton.addEventListener("click", logout);
+    menuLogoutButton.addEventListener("click", logout);
+    backButton.addEventListener("click", showMenu);
+    menuGrid.addEventListener("click", event => {
+      const card = event.target.closest(".menu-card");
+      if (card) selectMenu(card.dataset.menu);
+    });
+    hnInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") searchLabs();
+    });
+    tabs.addEventListener("click", event => {
+      const button = event.target.closest(".tab");
+      if (button) setActiveTab(button.dataset.tab);
+    });
+    viewToggle.addEventListener("change", () => {
+      viewMode = viewToggle.checked ? "pivot" : "original";
+      currentPage = 1;
+      updateViewControls();
+      updateCompactControl();
+      if (lastResult) renderTable(lastResult);
+    });
+    sortSelect.addEventListener("change", () => {
+      latestFirst = sortSelect.value === "latest";
+      currentPage = 1;
+      if (lastResult) renderTable(lastResult);
+    });
+    filterList.addEventListener("change", event => {
+      if (!lastResult) return;
+      const hidden = hiddenFor(lastResult.tab);
+      const sectionBox = event.target.closest("input[data-section]");
+      if (sectionBox) {
+        const section = resultSections(lastResult)[Number(sectionBox.dataset.section)];
+        if (!section) return;
+        section.columns.forEach(c => sectionBox.checked ? hidden.delete(c) : hidden.add(c));
+        renderFilter(lastResult);
+        renderTable(lastResult);
+        return;
+      }
+      const box = event.target.closest("input[data-column]");
+      if (!box) return;
+      if (box.checked) hidden.delete(box.dataset.column);
+      else hidden.add(box.dataset.column);
+      syncSectionBoxes(lastResult);
+      renderTable(lastResult);
+    });
+    filterActions.addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button || !lastResult) return;
+      const hidden = hiddenFor(lastResult.tab);
+      hidden.clear();
+      if (button.dataset.filter === "none") labColumns(lastResult).forEach(c => hidden.add(c));
+      renderFilter(lastResult);
+      renderTable(lastResult);
+    });
+
+    pagination.addEventListener("click", event => {
+      const button = event.target.closest("button[data-page]");
+      if (!button || !lastResult) return;
+      const totalPages = Math.max(1, Math.ceil(visibleRows(lastResult).length / pageSize));
+      if (button.dataset.page === "prev") currentPage = Math.max(1, currentPage - 1);
+      else if (button.dataset.page === "next") currentPage = Math.min(totalPages, currentPage + 1);
+      else currentPage = Number(button.dataset.page) || 1;
+      renderTable(lastResult);
+      tableWrap.scrollLeft = 0;
+      tableWrap.scrollTop = 0;
+    });
+    pagination.addEventListener("change", event => {
+      if (event.target.id !== "pageSizeSelect" || !lastResult) return;
+      pageSize = [10, 15, 20].includes(Number(event.target.value)) ? Number(event.target.value) : 10;
+      pageSizeManuallyChanged = true;
+      currentPage = 1;
+      renderTable(lastResult);
+    });
+
+    // ---- Date range, visit type, compact, folding ----
+    for (const input of [dateFromInput, dateToInput]) input.addEventListener("change", rerender);
+    document.querySelector(".bar-range").addEventListener("click", event => {
+      const button = event.target.closest("button[data-range]");
+      if (!button) return;
+      if (button.dataset.range === "clear") {
+        dateFromInput.value = "";
+        dateToInput.value = "";
+      } else {
+        const d = new Date();
+        d.setMonth(d.getMonth() - Number(button.dataset.range));
+        dateFromInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        dateToInput.value = "";
+      }
+      rerender();
+    });
+    visitFilter.addEventListener("change", event => {
+      const box = event.target.closest("input[data-visit]");
+      if (!box) return;
+      if (box.checked) hiddenVisits.delete(box.dataset.visit); else hiddenVisits.add(box.dataset.visit);
+      rerender();
+    });
+    compactToggle.addEventListener("change", () => {
+      compactOn = compactToggle.checked;
+      try { localStorage.setItem("labCompact", compactOn ? "1" : "0"); } catch (_) { /* not saved */ }
+      if (lastResult) renderTable(lastResult);
+    });
+    tableWrap.addEventListener("click", event => {
+      const button = event.target.closest("button[data-section-key]");
+      if (!button || !lastResult) return;
+      const key = button.dataset.sectionKey;
+      if (collapsedSections.has(key)) collapsedSections.delete(key); else collapsedSections.add(key);
+      renderTable(lastResult);
+      const again = tableWrap.querySelector(`button[data-section-key="${CSS.escape(key)}"]`);
+      if (again) again.focus();
+    });
+    updateCompactControl();
+
+    window.addEventListener("resize", applyResponsivePageSize);
+    updateViewControls();
+    checkLogin();
+  </script>
+
+</body>
+</html>
