@@ -5,6 +5,7 @@ Each page lives in its own folder and is served by GitHub Pages at `https://icyi
 | Page | Folder | URL |
 |---|---|---|
 | Admission Report | `ar/` | https://icyice1998.github.io/pmk/ar/ |
+| Admission Report v2 | `ar2/` | https://icyice1998.github.io/pmk/ar2/ |
 | CRO LSTM Report | `cro_lstm/` | https://icyice1998.github.io/pmk/cro_lstm/ |
 
 ## Admission Report (`ar/`)
