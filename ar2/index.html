@@ -86,10 +86,23 @@ body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; f
 .ar-bar-fill { height: 100%; border-radius: 4px; background: var(--ar-accent); }
 .ar-bar-n { font-weight: 700; min-width: 1.5em; text-align: right; }
 .ar-zero .ar-bar-n { color: var(--ar-zero); }
+/* Top 3 residents: gold, silver, bronze row tint, edge and bar. */
+.ar-top1 { --ar-medal: var(--ar-gold); } .ar-top2 { --ar-medal: var(--ar-silver); } .ar-top3 { --ar-medal: var(--ar-bronze); }
+.ar-top > td { background: color-mix(in srgb, var(--ar-medal) 16%, transparent); }
+.ar-top > td:first-child { box-shadow: inset 4px 0 0 var(--ar-medal); }
+.ar-top .ar-bar-fill { background: var(--ar-medal); }
+.ar-top .ar-bar-n { font-size: 16px; }
+.ar.theme-clinic, .ar.theme-sky, .ar.theme-pink { --ar-gold: #d9a52e; --ar-silver: #9aa8b8; --ar-bronze: #c07a45; }
 .ar-muted { color: var(--ar-muted); }
 .ar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ar-chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ar-line); background: var(--ar-panel-2); }
 .ar-chip-n { color: var(--ar-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.ar-due { display: grid; gap: 14px; }
+.ar-due-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ar-muted); }
+.ar-due-c { font-variant-numeric: tabular-nums; color: var(--ar-fg); }
+.ar-due-grp.is-zero .ar-due-h, .ar-due-grp.is-zero .ar-due-c { color: var(--ar-zero); }
+.ar-due-grp.is-zero .ar-chip { border-color: var(--ar-zero); }
+.ar-due-more { font-size: 13px; margin: 0; }
 .ar-recent { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
 .ar-recent li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: start; }
 .ar-date { background: var(--ar-panel-2); border-radius: 10px; text-align: center; padding: 6px 0; font-variant-numeric: tabular-nums; }
@@ -398,6 +411,10 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
        <button class="ar-dtab" type="button" aria-pressed="false" data-role="R2" id="dtab-r2">R2</button>
        <button class="ar-dtab" type="button" aria-pressed="false" data-role="R1" id="dtab-r1">R1</button>
       </div>
+      <div class="ar-tabs" role="group" aria-label="Rank residents by">
+       <button class="ar-dtab is-on" type="button" aria-pressed="true" data-rmetric="ar" id="rtab-ar">AR</button>
+       <button class="ar-dtab" type="button" aria-pressed="false" data-rmetric="adm" id="rtab-adm">Admissions</button>
+      </div>
      </div>
      <div class="ar-chart" data-draw="dash-res" data-source="leaderboard"></div>
     </section>
@@ -431,7 +448,7 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
      </div>
      <div class="ar-res-tools">
       <input class="ar-search" id="ar-search" type="search" placeholder="Search a resident" aria-label="Search a resident">
-      <select class="dash-select ar-month" id="res-sort" aria-label="Sort residents"><option value="ar">Sort: AR presented</option><option value="cases">Sort: cases submitted</option></select>
+      <select class="dash-select ar-month" id="res-sort" aria-label="Sort residents"><option value="ar">Sort: most AR first</option><option value="least">Sort: fewest AR first</option><option value="cases">Sort: cases submitted</option></select>
      </div>
      <div class="ar-tablewrap" data-viewpart="board" data-v="list">
       <table class="ar-table" data-source="leaderboard" data-row-key="role,name">
@@ -446,9 +463,9 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
      <div class="ar-chart" data-viewpart="board" data-v="chart" data-draw="board-chart" data-source="leaderboard" hidden=""></div>
     </section>
     <section class="ar-card" id="ar-waiting">
-     <div class="ar-card-head"><h2>Not yet presented</h2></div>
-     <div class="ar-chips" data-draw="waiting"></div>
-     <p class="ar-note">Residents with cases submitted but none presented yet. The number is cases submitted.</p>
+     <div class="ar-card-head"><h2 id="waiting-title">Fewest AR</h2></div>
+     <div class="ar-due" data-draw="waiting"></div>
+     <p class="ar-note">Residents of the year chosen on the left, grouped by how many times they have presented. Within a group, the one whose last AR was longest ago comes first. "Never" shows cases submitted.</p>
     </section>
    </div>
   </section>
@@ -850,9 +867,13 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
 
   window.AR.resSort = 'ar';
   window.AR.openRes = new Set();
+  // Fewest AR first: fewest presented, then the longest since the last AR (never first), then most cases waiting.
+  const byLeast = (a, b) => a.presented - b.presented || (a.last_ar || '').localeCompare(b.last_ar || '') || b.submitted - a.submitted || a.name.localeCompare(b.name, 'th');
   const resSorted = (rows) => rows.slice().sort(window.AR.resSort === 'cases'
     ? (a, b) => b.submitted - a.submitted || b.presented - a.presented || a.name.localeCompare(b.name, 'th')
+    : window.AR.resSort === 'least' ? byLeast
     : (a, b) => b.presented - a.presented || b.submitted - a.submitted || a.name.localeCompare(b.name, 'th'));
+  const sinceDays = (iso) => { const t = new Date(); return Math.max(0, Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.parse(iso + 'T00:00:00Z')) / 86400000)); };
   const resCases = (role, name) => {
     const d = dash.data('cases');
     if (d.status !== 'ok') return [];
@@ -883,7 +904,8 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
       const tr = tb.insertRow();
       tr.setAttribute('data-key', pctEnc(r.role) + ',' + pctEnc(r.name));
       if (r.presented === 0) tr.className = 'ar-zero';
-      const c0 = tr.insertCell(); c0.append(mk('span', 'ar-rank' + (r.rank <= 3 && r.presented > 0 ? ' r' + r.rank : ''), r.rank));
+      else if (window.AR.resSort === 'ar' && r.rank <= 3) tr.className = 'ar-top ar-top' + r.rank;
+      const c0 = tr.insertCell(); c0.append(mk('span', 'ar-rank' + (window.AR.resSort !== 'least' && r.rank <= 3 && r.presented > 0 ? ' r' + r.rank : ''), r.rank));
       const c1 = tr.insertCell(); c1.className = 'ar-name';
       const key = r.role + '|' + r.name;
       const open = window.AR.openRes.has(key);
@@ -928,14 +950,29 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
     box.replaceChildren();
     if (l.status !== 'ok') { failMsg(box, l.status, 'This list'); return; }
     const role = window.AR.role;
-    const rows = l.data.filter((r) => r.role === role && r.presented === 0).sort((a, b) => b.submitted - a.submitted);
-    if (!rows.length) { box.append(mk('span', 'ar-muted', 'Everyone in ' + role + ' has presented at least once.')); return; }
-    for (const r of rows) {
-      const c = mk('span', 'ar-chip');
-      const w = 'role=' + role + '&name=' + pctEnc(r.name);
-      c.append(mark(mk('span', null, r.name), 'leaderboard', 'name', w), mark(mk('span', 'ar-chip-n', r.submitted), 'leaderboard', 'submitted', w));
-      box.append(c);
+    const t = document.getElementById('waiting-title'); if (t) t.textContent = 'Fewest AR \u00B7 ' + role;
+    const rows = l.data.filter((r) => r.role === role).sort(byLeast);
+    if (!rows.length) { box.append(mk('span', 'ar-muted', 'No residents in this year yet.')); return; }
+    const groups = [[0, 'Never presented'], [1, 'Presented once'], [2, 'Presented twice']];
+    for (const [n, label] of groups) {
+      const g = rows.filter((r) => r.presented === n);
+      const sec = mk('div', 'ar-due-grp' + (n === 0 ? ' is-zero' : ''));
+      const h = mk('h3', 'ar-due-h'); h.append(mk('span', null, label), mk('span', 'ar-due-c', g.length));
+      sec.append(h);
+      const chips = mk('div', 'ar-chips');
+      if (!g.length) chips.append(mk('span', 'ar-muted', 'None'));
+      for (const r of g) {
+        const c = mk('span', 'ar-chip');
+        const w = 'role=' + role + '&name=' + pctEnc(r.name);
+        c.append(mark(mk('span', null, r.name), 'leaderboard', 'name', w));
+        if (n === 0) c.append(mark(mk('span', 'ar-chip-n', r.submitted + ' submitted'), 'leaderboard', 'submitted', w));
+        else { const d = sinceDays(r.last_ar); c.append(mark(mk('span', 'ar-chip-n', d === 0 ? 'today' : d + 'd ago'), 'leaderboard', 'last_ar', w)); }
+        chips.append(c);
+      }
+      sec.append(chips); box.append(sec);
     }
+    const more = rows.filter((r) => r.presented > 2).length;
+    if (more) box.append(mk('p', 'ar-muted ar-due-more', more + ' more ' + role + (more === 1 ? ' has' : ' have') + ' presented 3 times or more.'));
   });
 
   // Ranked bar list shared by Top Case, Top Consult and Top Ward.
@@ -1322,7 +1359,7 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
       ctx.restore();
     },
   };
-  const vTop = (name, getRows, labelKey, src, keyField, label, isAdm) => dash.draw(name, {
+  const vTop = (name, getRows, labelKey, src, keyField, label, isAdm, opts = {}) => dash.draw(name, {
     mount: () => ({ chart: null, first: true }),
     update: (el, made) => {
       const res = getRows();
@@ -1345,6 +1382,8 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
       const ar = el.closest('.ar') || document.body;
       const C = { acc: cssVar(ar, '--ar-accent'), panel: cssVar(ar, '--ar-panel'), fg: cssVar(ar, '--ar-fg'), muted: cssVar(ar, '--ar-muted'), line: cssVar(ar, '--ar-line') };
       const shade = [1, 0.9, 0.8, 0.7, 0.62].map((t) => mixHex(C.acc, C.panel, t));
+      // Residents: gold, silver, bronze for the top 3 so the podium reads at a glance.
+      const medal = opts.medals ? [cssVar(ar, '--ar-gold'), cssVar(ar, '--ar-silver'), cssVar(ar, '--ar-bronze')] : [];
       const animate = made.first && !reduceMotion();
       made.first = false;
       made.chart = new Chart(canvas, {
@@ -1354,10 +1393,11 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
           datasets: [{
             data: rows.map(val),
             backgroundColor: (c) => {
-              const base = shade[c.dataIndex] || C.acc; const area = c.chart.chartArea;
+              const m = medal[c.dataIndex];
+              const base = m || shade[c.dataIndex] || C.acc; const area = c.chart.chartArea;
               if (!area) return base;
               const g = c.chart.ctx.createLinearGradient(0, area.bottom, 0, area.top);
-              g.addColorStop(0, mixHex(C.acc, C.panel, [0.7, 0.62, 0.55, 0.48, 0.42][c.dataIndex] || 0.5));
+              g.addColorStop(0, m ? mixHex(m, C.panel, 0.7) : mixHex(C.acc, C.panel, [0.7, 0.62, 0.55, 0.48, 0.42][c.dataIndex] || 0.5));
               g.addColorStop(1, base);
               return g;
             },
@@ -1395,7 +1435,8 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
   });
   const okRows = (id, f) => { const r = dash.data(id); return { status: r.status, rows: r.status === 'ok' ? (f ? r.data.filter(f) : r.data) : [] }; };
   vTop('dash-case', () => okRows('tos_groups', (r) => r.group !== 'Unclassified'), 'group', 'tos_groups', 'group', 'Case subspecialties');
-  vTop('dash-res', () => okRows('leaderboard', (r) => r.role === window.AR.dashRole), 'name', 'leaderboard', 'name', 'Residents');
+  window.AR.resMetric = 'ar';
+  vTop('dash-res', () => okRows('leaderboard', (r) => r.role === window.AR.dashRole), 'name', 'leaderboard', 'name', 'Residents', () => window.AR.resMetric === 'adm', { medals: true });
   vTop('dash-ward', () => okRows('wards'), 'ward', 'wards', 'ward', 'Wards', () => window.AR.wardMetric === 'adm');
   window.AR.wardMetric = 'ar';
   for (const btn of document.querySelectorAll('.ar-wmetric .ar-vtab')) {
@@ -1408,7 +1449,9 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
   for (const btn of document.querySelectorAll('.ar-dtab')) {
     btn.addEventListener('click', () => {
       const ward = btn.hasAttribute('data-metric');
-      if (ward) window.AR.wardMetric = btn.getAttribute('data-metric'); else window.AR.dashRole = btn.getAttribute('data-role');
+      if (ward) window.AR.wardMetric = btn.getAttribute('data-metric');
+      else if (btn.hasAttribute('data-rmetric')) window.AR.resMetric = btn.getAttribute('data-rmetric');
+      else window.AR.dashRole = btn.getAttribute('data-role');
       for (const b of btn.parentElement.querySelectorAll('.ar-dtab')) { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
       dash.draw(ward ? 'dash-ward' : 'dash-res');
     });
@@ -1613,7 +1656,7 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
     btn.addEventListener('click', () => { const t = btn.getAttribute('data-theme-pick'); applyTheme(t); try { localStorage.setItem('ar-theme', t); } catch (e) {} });
   }
   for (const sel of document.querySelectorAll('#res-sort')) {
-    sel.addEventListener('change', () => { window.AR.resSort = sel.value === 'cases' ? 'cases' : 'ar'; ['board', 'board-more', 'board-chart'].forEach((n) => dash.draw(n)); });
+    sel.addEventListener('change', () => { window.AR.resSort = ['cases', 'least'].includes(sel.value) ? sel.value : 'ar'; ['board', 'board-more', 'board-chart'].forEach((n) => dash.draw(n)); });
   }
   for (const inp of document.querySelectorAll('#arc-search')) {
     const clr = document.getElementById('arc-clear');
