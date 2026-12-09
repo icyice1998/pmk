@@ -400,12 +400,8 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
 
   <section class="ar-panel" id="dashboard" role="tabpanel" aria-labelledby="menu-dashboard" hidden="">
    <div class="ar-dgrid">
-    <section class="ar-card" id="dash-case-card">
-     <div class="ar-card-head"><h2>Top 5 case groups</h2><span class="ar-muted ar-dsub">by subspecialty (TOS)</span></div>
-     <div class="ar-chart" data-draw="dash-case" data-source="tos_groups"></div>
-    </section>
     <section class="ar-card" id="dash-res-card">
-     <div class="ar-card-head"><h2>Top 5 residents</h2>
+     <div class="ar-card-head"><h2 id="dash-res-title">Top 5 residents</h2>
       <div class="ar-tabs" role="group" aria-label="Resident year">
        <button class="ar-dtab is-on" type="button" aria-pressed="true" data-role="R3" id="dtab-r3">R3</button>
        <button class="ar-dtab" type="button" aria-pressed="false" data-role="R2" id="dtab-r2">R2</button>
@@ -415,8 +411,16 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
        <button class="ar-dtab is-on" type="button" aria-pressed="true" data-rmetric="ar" id="rtab-ar">AR</button>
        <button class="ar-dtab" type="button" aria-pressed="false" data-rmetric="adm" id="rtab-adm">Admissions</button>
       </div>
+      <div class="ar-tabs" role="group" aria-label="Order">
+       <button class="ar-dtab is-on" type="button" aria-pressed="true" data-rorder="most" id="rtab-most">Most</button>
+       <button class="ar-dtab" type="button" aria-pressed="false" data-rorder="least" id="rtab-least">Least</button>
+      </div>
      </div>
      <div class="ar-chart" data-draw="dash-res" data-source="leaderboard"></div>
+    </section>
+    <section class="ar-card" id="dash-case-card">
+     <div class="ar-card-head"><h2>Top 5 case groups</h2><span class="ar-muted ar-dsub">by subspecialty (TOS)</span></div>
+     <div class="ar-chart" data-draw="dash-case" data-source="tos_groups"></div>
     </section>
     <section class="ar-card" id="dash-ward-card">
      <div class="ar-card-head"><h2>Top 5 wards</h2>
@@ -1369,21 +1373,29 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
       if (typeof Chart === 'undefined') { el.append(mk('div', 'ar-err', 'The chart library could not be loaded. Check the internet connection and tap Refresh from sheet.')); return; }
       const adm = !!(isAdm && isAdm());
       const val = (r) => (adm ? r.submitted : r.presented);
-      const rows = top5(res.rows, adm);
+      const least = !!(opts.least && opts.least());
+      const rows = least
+        ? res.rows.slice().sort(adm
+          ? (a, b) => a.submitted - b.submitted || a.presented - b.presented || a.name.localeCompare(b.name, 'th')
+          : (a, b) => a.presented - b.presented || (a.last_ar || '').localeCompare(b.last_ar || '') || b.submitted - a.submitted || a.name.localeCompare(b.name, 'th')).slice(0, 5)
+        : top5(res.rows, adm);
+      const vmax = Math.max(1, ...rows.map(val));
       if (!rows.length) { el.append(mk('div', 'ar-muted', 'No cases yet.')); return; }
       const lead = mk('p', 'dv-lead');
-      lead.append('Leader: ', mark(mk('b', null, shortName(rows[0][labelKey])), src, keyField, keyField + '=' + pctEnc(rows[0][labelKey])), ' · ' + (adm ? rows[0].submitted + ' admissions' : rows[0].presented + ' presented'));
+      lead.append(least ? 'Fewest: ' : 'Leader: ', mark(mk('b', null, shortName(rows[0][labelKey])), src, keyField, keyField + '=' + pctEnc(rows[0][labelKey])), ' · ' + (adm ? rows[0].submitted + ' admissions' : rows[0].presented + ' presented'));
       const box = mk('div', 'cj-box');
       const canvas = document.createElement('canvas');
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', label + (adm ? ', top 5 by admissions: ' : ', top 5 by AR presented: ') + rows.map((r) => r[labelKey] + ' ' + r.presented + ' of ' + r.submitted).join(', '));
+      canvas.setAttribute('aria-label', label + (least ? ', 5 with the fewest ' : ', top 5 by ') + (adm ? 'admissions: ' : 'AR presented: ') + rows.map((r) => r[labelKey] + ' ' + r.presented + ' of ' + r.submitted).join(', '));
       box.append(canvas);
       el.append(lead, box);
       const ar = el.closest('.ar') || document.body;
       const C = { acc: cssVar(ar, '--ar-accent'), panel: cssVar(ar, '--ar-panel'), fg: cssVar(ar, '--ar-fg'), muted: cssVar(ar, '--ar-muted'), line: cssVar(ar, '--ar-line') };
       const shade = [1, 0.9, 0.8, 0.7, 0.62].map((t) => mixHex(C.acc, C.panel, t));
       // Residents: gold, silver, bronze for the top 3 so the podium reads at a glance.
-      const medal = opts.medals ? [cssVar(ar, '--ar-gold'), cssVar(ar, '--ar-silver'), cssVar(ar, '--ar-bronze')] : [];
+      // Least: the three most behind in the warning colour, darkest first.
+      const zero = cssVar(ar, '--ar-zero');
+      const medal = !opts.medals ? [] : least ? [zero, mixHex(zero, C.panel, 0.78), mixHex(zero, C.panel, 0.6)] : [cssVar(ar, '--ar-gold'), cssVar(ar, '--ar-silver'), cssVar(ar, '--ar-bronze')];
       const animate = made.first && !reduceMotion();
       made.first = false;
       made.chart = new Chart(canvas, {
@@ -1405,6 +1417,7 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
             borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
             borderSkipped: false,
             maxBarThickness: 56,
+            minBarLength: 3,
             categoryPercentage: 0.72,
             barPercentage: 0.9,
           }],
@@ -1415,7 +1428,7 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
           layout: { padding: { top: 38, left: 2, right: 2 } },
           scales: {
             x: { grid: { display: false }, border: { color: C.line }, ticks: { color: C.fg, font: { size: 11.5, weight: '600', family: 'Inter, system-ui, sans-serif' }, maxRotation: 0, autoSkip: false } },
-            y: { beginAtZero: true, max: Math.max(val(rows[0]) + 1, Math.ceil(val(rows[0]) * 1.12)), border: { display: false }, grid: { color: C.line }, ticks: { color: C.muted, precision: 0, maxTicksLimit: 5, font: { size: 10.5 } } },
+            y: { beginAtZero: true, max: Math.max(vmax + 1, Math.ceil(vmax * 1.12)), border: { display: false }, grid: { color: C.line }, ticks: { color: C.muted, precision: 0, maxTicksLimit: 5, font: { size: 10.5 } } },
           },
           plugins: {
             legend: { display: false },
@@ -1436,7 +1449,8 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
   const okRows = (id, f) => { const r = dash.data(id); return { status: r.status, rows: r.status === 'ok' ? (f ? r.data.filter(f) : r.data) : [] }; };
   vTop('dash-case', () => okRows('tos_groups', (r) => r.group !== 'Unclassified'), 'group', 'tos_groups', 'group', 'Case subspecialties');
   window.AR.resMetric = 'ar';
-  vTop('dash-res', () => okRows('leaderboard', (r) => r.role === window.AR.dashRole), 'name', 'leaderboard', 'name', 'Residents', () => window.AR.resMetric === 'adm', { medals: true });
+  vTop('dash-res', () => okRows('leaderboard', (r) => r.role === window.AR.dashRole), 'name', 'leaderboard', 'name', 'Residents', () => window.AR.resMetric === 'adm', { medals: true, least: () => window.AR.resOrder === 'least' });
+  window.AR.resOrder = 'most';
   vTop('dash-ward', () => okRows('wards'), 'ward', 'wards', 'ward', 'Wards', () => window.AR.wardMetric === 'adm');
   window.AR.wardMetric = 'ar';
   for (const btn of document.querySelectorAll('.ar-wmetric .ar-vtab')) {
@@ -1451,6 +1465,10 @@ mark.ar-hl { background: color-mix(in srgb, var(--ar-accent) 38%, transparent); 
       const ward = btn.hasAttribute('data-metric');
       if (ward) window.AR.wardMetric = btn.getAttribute('data-metric');
       else if (btn.hasAttribute('data-rmetric')) window.AR.resMetric = btn.getAttribute('data-rmetric');
+      else if (btn.hasAttribute('data-rorder')) {
+        window.AR.resOrder = btn.getAttribute('data-rorder');
+        const t = document.getElementById('dash-res-title'); if (t) t.textContent = window.AR.resOrder === 'least' ? 'Fewest 5 residents' : 'Top 5 residents';
+      }
       else window.AR.dashRole = btn.getAttribute('data-role');
       for (const b of btn.parentElement.querySelectorAll('.ar-dtab')) { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
       dash.draw(ward ? 'dash-ward' : 'dash-res');
