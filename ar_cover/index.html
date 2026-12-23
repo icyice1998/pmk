@@ -33,14 +33,21 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
   .acts .main { flex: 1; }
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
-.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .82); display: grid; place-items: center; padding: 16px; }
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(12, 4, 4, .96); display: grid; place-items: center; padding: 16px; }
 .sheet[hidden] { display: none; }
 .sheet-box { width: min(100%, 900px); display: grid; gap: 10px; }
 .sheet img { width: 100%; height: auto; border-radius: 6px; -webkit-touch-callout: default; user-select: auto; }
 .sheet p { margin: 0; font-size: 14px; color: var(--fg); }
 .sheet-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .sheet-acts a, .sheet-acts button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
-.sheet-acts a { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
+.sheet-acts .go, .sheet-acts #sheet-dl { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
+.sheet-line { background: #4a1d14; border: 1px solid var(--gold); border-radius: 10px; padding: 10px 12px; }
+.sheet-acts [hidden], .sheet [hidden] { display: none !important; }
+.form textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; resize: vertical; line-height: 1.4; }
+.form textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sheet-tip { font-size: 13px !important; color: var(--muted) !important; }
+.sheet-box { max-height: 100%; overflow-y: auto; }
+.sheet img { max-height: 55vh; object-fit: contain; background: #fff; }
 .bar button.main { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
 .bar button:disabled { opacity: .5; cursor: default; }
 .status { font-size: 13px; color: var(--muted); }
@@ -156,12 +163,19 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
  </form>
  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
   <div class="sheet-box">
-   <p id="sheet-t">Your image is ready. If it did not save by itself, press and hold the picture (phone) or right-click it (computer) and choose Save image.</p>
+   <p id="sheet-t">Your image is ready.</p>
+   <p class="sheet-line" id="sheet-line" hidden>LINE's own browser can't save files. Open this page in Chrome or Safari, then save again.</p>
    <img id="sheet-img" alt="Admission report cover image">
-   <div class="sheet-acts"><a id="sheet-dl" href="#" download>Download</a><button type="button" id="sheet-close">Close</button></div>
+   <div class="sheet-acts">
+    <button type="button" id="sheet-share" class="go" hidden>Save to phone / Share</button>
+    <a id="sheet-dl" href="#" download>Download file</a>
+    <a id="sheet-ext" href="#" hidden>Open in browser</a>
+    <button type="button" id="sheet-close">Close</button>
+   </div>
+   <p class="sheet-tip">If nothing saves, press and hold the picture and choose Save image (Download image on Android).</p>
   </div>
  </div>
- <p class="hint">Type in the boxes and the card updates as you go. Long text shrinks to fit its line. Diagnosis takes one item per line. Switch between the Festive and Plain card at the top. Ward, residents and consultation come from the AR metadata list; pick Other to type one that is not there. What you type stays on this device only. On a phone, Save image opens the share menu: choose Save image to keep it in Photos, or send it to a chat.</p>
+ <p class="hint">Type in the boxes and the card updates as you go. Long text shrinks to fit its line. Diagnosis takes one item per line. Switch between the Festive and Plain card at the top. Ward, residents and consultation come from the AR metadata list; pick Other to type one that is not there. What you type stays on this device only. On a phone, Save image shows the picture with Save to phone and Download buttons.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -274,11 +288,22 @@ fetch('meta.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.sta
   .catch(() => { for (const k of SELECTS) { const el = $('#i-' + k); if (el.options.length < 2) el.append(new Option('Other (type a name)', OTHER)); } restore(); draw(); });
 
 const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-let lastUrl = '';
-const showSheet = (url, name) => {
-  $('#sheet-img').src = url; const dl = $('#sheet-dl'); dl.href = url; dl.download = name;
-  $('#sheet').hidden = false; $('#sheet-close').focus();
+const inLine = /\bLine\//i.test(navigator.userAgent);
+let lastUrl = '', lastFile = null;
+const showSheet = (url, file) => {
+  $('#sheet-img').src = url; const dl = $('#sheet-dl'); dl.href = url; dl.download = file.name;
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  $('#sheet-share').hidden = !canShare || inLine;
+  $('#sheet-line').hidden = !inLine; $('#sheet-ext').hidden = !inLine;
+  if (inLine) { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); $('#sheet-ext').href = u.toString(); }
+  $('#sheet').hidden = false; ($('#sheet-share').hidden ? $('#sheet-dl') : $('#sheet-share')).focus();
 };
+// Share runs from its own tap, so the phone still counts it as the person's action (the image takes a few seconds to make).
+$('#sheet-share').addEventListener('click', async () => {
+  if (!lastFile) return;
+  try { await navigator.share({ files: [lastFile], title: 'AR cover' }); $('#status').textContent = 'Image ready: ' + lastFile.name; }
+  catch (e) { if (!e || e.name !== 'AbortError') $('#status').textContent = 'Sharing did not work here: use Download file, or press and hold the picture.'; }
+});
 $('#sheet-close').addEventListener('click', () => { $('#sheet').hidden = true; $('#png').focus(); });
 $('#sheet').addEventListener('click', (e) => { if (e.target === $('#sheet')) $('#sheet').hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#sheet').hidden = true; });
@@ -288,11 +313,23 @@ $('#form').addEventListener('keydown', (e) => {
   e.preventDefault(); const all = [...$('#form').querySelectorAll('#form > * input:not([hidden]):not([type=hidden]):not([type=checkbox]):not(#ms-other), #form select')]; const n = all[all.indexOf(e.target) + 1];
   if (n) n.focus(); else e.target.blur();
 });
+// The image is drawn from a copy of the card at its full size (1421 x 1107) and then doubled,
+// so it is sharp and identical whatever the screen size: 2842 x 2214 pixels.
+const OUT_W = 1421, OUT_H = 1107, OUT_SCALE = 2;
 const render = async (type) => {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const card = activeCard(); const plain = card.classList.contains('is-plain');
-  const canvas = await html2canvas(card, { scale: 1421 / card.clientWidth, backgroundColor: plain ? '#ffffff' : '#3b0d0d', useCORS: true, logging: false });
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('empty image'))), type, 0.92));
+  const canvas = await html2canvas(card, {
+    scale: OUT_SCALE, width: OUT_W, height: OUT_H, windowWidth: OUT_W + 200, windowHeight: OUT_H + 200,
+    backgroundColor: plain ? '#ffffff' : '#3b0d0d', useCORS: true, logging: false,
+    onclone: (doc) => {
+      const c = doc.getElementById('card');
+      Object.assign(c.style, { width: OUT_W + 'px', height: OUT_H + 'px', maxWidth: 'none', borderRadius: '0', boxShadow: 'none' });
+      // Refit long lines at the full size.
+      for (const box of c.querySelectorAll('.v')) { const sp = box.firstElementChild; if (!sp) continue; sp.style.transform = ''; const room = box.clientWidth - 6, need = sp.scrollWidth; if (room > 0 && need > room) sp.style.transform = 'scaleX(' + Math.max(0.45, room / need).toFixed(3) + ')'; }
+    },
+  });
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('empty image'))), type, 0.95));
 };
 $('#png').addEventListener('click', async () => {
   const b = $('#png'); const st = $('#status');
@@ -303,19 +340,11 @@ $('#png').addEventListener('click', async () => {
   document.activeElement && document.activeElement.blur();
   try {
     const blob = await render(jpg ? 'image/jpeg' : 'image/png');
-    // Phones: open the share sheet, where "Save image" puts it in Photos (or send it straight to LINE).
-    if (isTouch && navigator.canShare) {
-      const file = new File([blob], name, { type: blob.type });
-      if (navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'AR cover' }); st.textContent = 'Image ready: ' + name; return; }
-        catch (e) { if (e && e.name === 'AbortError') { st.textContent = ''; return; } }
-      }
-    }
     if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(blob);
+    lastUrl = URL.createObjectURL(blob); lastFile = new File([blob], name, { type: blob.type });
+    if (isTouch || inLine) { showSheet(lastUrl, lastFile); st.textContent = 'Image ready: ' + name; return; }
     const a = document.createElement('a'); a.href = lastUrl; a.download = name; document.body.append(a); a.click(); a.remove();
     st.textContent = 'Saved ' + name;
-    if (isTouch) showSheet(lastUrl, name);
   } catch (e) { st.textContent = 'Could not make the image (' + (e.message || e) + ').'; }
   finally { b.disabled = false; b.textContent = old; }
 });
