@@ -284,7 +284,7 @@ const setTheme = (t) => {
 $('#theme').addEventListener('change', (e) => setTheme(e.target.value));
 try { setTheme(localStorage.getItem(THEME) || 'fest'); } catch (e) { setTheme('fest'); }
 restore(); draw();
-fetch('meta.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((m) => { fillLists(m); restore(); draw(); })
+fetch('meta.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((m) => { fillLists(m); restore(); draw(); })
   .catch(() => { for (const k of SELECTS) { const el = $('#i-' + k); if (el.options.length < 2) el.append(new Option('Other (type a name)', OTHER)); } restore(); draw(); });
 
 const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
