@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AR Cover</title>
+<meta name="claude:search" content="A cover card for an admission report presentation: a red and gold festive frame or a plain black-on-white form with dotted lines. Type the date, patient details, diagnosis and residents into the form, watch the card fill in, and save it as a PNG or JPG image, on a phone or a computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #1a0a0a; --panel: #2a1212; --line: #4a2420; --fg: #f6e9dc; --muted: #c9a99a; --gold: #e2b84d; --ink: #3b0d0d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 "Sarabun", system-ui, sans-serif; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 32px max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.wrap > * { min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.bar h1 { font-size: 18px; font-weight: 600; margin: 0 auto 0 0; color: var(--gold); }
+.bar label { font-size: 13px; color: var(--muted); }
+.bar input, .bar select, .bar button { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-height: 40px; }
+.bar select { flex: 1 1 220px; min-width: 0; max-width: 420px; text-overflow: ellipsis; }
+.bar > * { min-width: 0; }
+@media (max-width: 560px) { .bar h1 { flex-basis: 100%; } .bar input[type=date] { flex: 1 1 150px; } }
+.bar button, .bar select { cursor: pointer; }
+.acts { display: flex; gap: 8px; align-items: center; }
+.acts button, .acts select { min-height: 44px; font-size: 15px; }
+.bar .acts select { flex: none; width: auto; }
+/* Phones: the actions sit in a bar at the bottom of the screen, always in reach. */
+@media (max-width: 640px) {
+  .acts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(26, 10, 10, .96); border-top: 1px solid var(--line);
+    padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .acts .main { flex: 1; }
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .82); display: grid; place-items: center; padding: 16px; }
+.sheet[hidden] { display: none; }
+.sheet-box { width: min(100%, 900px); display: grid; gap: 10px; }
+.sheet img { width: 100%; height: auto; border-radius: 6px; -webkit-touch-callout: default; user-select: auto; }
+.sheet p { margin: 0; font-size: 14px; color: var(--fg); }
+.sheet-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.sheet-acts a, .sheet-acts button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.sheet-acts a { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
+.bar button.main { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
+.bar button:disabled { opacity: .5; cursor: default; }
+.status { font-size: 13px; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+.form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.form .w2 { grid-column: span 1; }
+.form .w4 { grid-column: 1 / -1; }
+.form .lbl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); align-content: start; }
+.ms { position: relative; }
+.ms-btn { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 40px 8px 12px; min-height: 44px; width: 100%; text-align: left; cursor: pointer; position: relative; }
+.ms-btn::after { content: "\25BE"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.ms-btn[aria-expanded="true"] { border-color: var(--gold); }
+.ms-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ms-ph { color: var(--muted); }
+.ms-panel { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 15; background: #241010; border: 1px solid var(--gold); border-radius: 12px; padding: 8px; box-shadow: 0 14px 40px rgba(0,0,0,.6); display: grid; gap: 8px; }
+.ms-panel[hidden] { display: none; }
+.ms-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 2px 8px; max-height: min(52vh, 420px); overflow-y: auto; }
+.form .ms-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: 8px; font-size: 16px; color: var(--fg); cursor: pointer; }
+.form .ms-list label:hover { background: var(--panel); }
+.form .ms-list input { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 4px; accent-color: var(--gold); flex: none; }
+.ms-foot { display: flex; gap: 8px; justify-content: flex-end; }
+.ms-foot button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.ms-foot .main { background: var(--gold); color: #2a1a04; border-color: var(--gold); font-weight: 600; }
+.form select { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 44px; width: 100%; cursor: pointer; }
+.form select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.form input { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 44px; width: 100%; }
+.form input:focus-visible, .bar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The card: the template image with text laid on its dotted lines (coordinates in image pixels, 1421 x 1107). */
+.card { position: relative; width: 100%; aspect-ratio: 1421 / 1107; container-type: inline-size;
+  background: url("cover.jpg") center / 100% 100% no-repeat; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.f { position: absolute; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 .35cqw .25cqw;
+  font-family: "Sarabun", sans-serif; font-weight: 500; color: var(--ink); font-size: 1.95cqw; line-height: 1.15;
+  white-space: nowrap; outline: none; border-radius: .3cqw; }
+.f.c { justify-content: center; }
+.f > span { display: inline-block; transform-origin: left bottom; }
+.f.c > span { transform-origin: center bottom; }
+.f.col { flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+.f.col > span { line-height: 1.05; }
+.form textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; resize: vertical; line-height: 1.4; }
+.form textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Plain style: the same card, lines and padding as Festive, drawn black on white. */
+.pl { display: none; position: absolute; inset: 0; z-index: 0; }
+.card .f { z-index: 1; }
+.card.is-plain { background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.card.is-plain .pl { display: block; }
+.card.is-plain .f { color: #111; }
+.pl-title { position: absolute; left: 22.38%; width: 59.26%; top: 6.32%; height: 9.03%; border: .22cqw solid #111; border-radius: 3.6cqw;
+  display: grid; place-items: center; font: 500 4.6cqw/1 "Kanit", "Sarabun", sans-serif; color: #111; }
+.pl-ln { position: absolute; border-bottom: .12cqw dotted #555; height: 0; }
+.pl-lb { position: absolute; font: 400 2.3cqw/1.25 "Kanit", "Sarabun", sans-serif; color: #222; white-space: nowrap; }
+@media print {
+  @page { size: landscape; margin: 0; }
+  html, body { background: #fff; }
+  .bar, .hint, .form { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .card { box-shadow: none; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <h1>AR cover</h1>
+  <span class="status" id="status" aria-live="polite"></span>
+  <div class="acts" id="acts">
+   <select id="theme" aria-label="Card style"><option value="fest">Festive</option><option value="plain">Plain</option></select>
+   <button type="button" id="clear">Clear</button>
+   <select id="fmt" aria-label="Image type"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+   <button type="button" id="png" class="main">Save image</button>
+  </div>
+ </div>
+
+ <div class="card" id="card" role="img" aria-label="Admission report cover">
+  <div class="f c" data-k="day"   style="left:15.69%;width:8.73%;top:22.29%;height:4%"></div>
+  <div class="f c" data-k="month" style="left:32.23%;width:38.03%;top:22.29%;height:4%"></div>
+  <div class="f c" data-k="year"  style="left:84.38%;width:11.26%;top:22.29%;height:4%"></div>
+  <div class="f c" data-k="sex"   style="left:16.04%;width:13.72%;top:30.24%;height:4%"></div>
+  <div class="f c" data-k="age"   style="left:35.75%;width:6.26%;top:30.24%;height:4%"></div>
+  <div class="f c" data-k="ward"  style="left:55.17%;width:15.0%;top:30.24%;height:4%"></div>
+  <div class="f" data-k="underlying"   style="left:25.33%;width:70.37%;top:37.73%;height:4%"></div>
+  <div class="f" data-k="presentation" style="left:27.45%;width:68.25%;top:44.6%;height:4%"></div>
+  <div class="f col" data-k="diagnosis" style="left:15.27%;width:80.43%;top:49.3%;height:6.26%"></div>
+  <div class="f" data-k="consult"      style="left:18.93%;width:76.77%;top:58.42%;height:4%"></div>
+  <div class="f c" data-k="r1" style="left:23.86%;width:16.4%;top:65.2%;height:4%"></div>
+  <div class="f c" data-k="r2" style="left:51.51%;width:16.47%;top:65.2%;height:4%"></div>
+  <div class="f c" data-k="r3" style="left:79.31%;width:16.4%;top:65.2%;height:4%"></div>
+  <div class="f" data-k="note" style="left:14.71%;width:81.0%;top:72.51%;height:4%"></div>
+  <div class="pl" id="pl" aria-hidden="true"><div class="pl-title">Admission report</div></div>
+ </div>
+
+ <form class="form" id="form" autocomplete="off">
+  <label class="w2">AR date<input type="date" id="i-date"></label>
+  <label>Case ผู้ป่วย<input type="text" enterkeyhint="next" autocapitalize="off" id="i-sex" placeholder="ชาย / หญิง"></label>
+  <label>อายุ (ปี)<input type="text" enterkeyhint="next" autocapitalize="off" id="i-age" inputmode="numeric"></label>
+  <div class="lbl"><label for="i-ward">หอผู้ป่วย</label><select id="i-ward"><option value="">—</option></select><input type="text" class="other" id="i-wardx" placeholder="Type a ward" aria-label="Ward name" hidden></div>
+  <label class="w4">Underlying disease<input type="text" enterkeyhint="next" autocapitalize="off" id="i-underlying"></label>
+  <label class="w4">Clinical presentation<input type="text" enterkeyhint="next" autocapitalize="off" id="i-presentation"></label>
+  <label class="w4">Diagnosis (one per line)<textarea id="i-diagnosis" rows="3" autocapitalize="off"></textarea></label>
+  <div class="w4 lbl"><span id="consult-l">Consultation</span>
+   <div class="ms" id="ms">
+    <button type="button" class="ms-btn" id="ms-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ms-panel" aria-labelledby="consult-l ms-text"><span id="ms-text" class="ms-ph">Choose specialties</span></button>
+    <div class="ms-panel" id="ms-panel" hidden role="group" aria-labelledby="consult-l">
+     <div class="ms-list" id="ms-list"></div>
+     <input type="text" id="ms-other" autocapitalize="off" placeholder="Other (comma between more than one)" aria-label="Other consultation">
+     <div class="ms-foot"><button type="button" id="ms-none">Clear</button><button type="button" id="ms-done" class="main">Done</button></div>
+    </div>
+   </div>
+   <input type="hidden" id="i-consult">
+  </div>
+  <div class="lbl"><label for="i-r1">Resident 1</label><select id="i-r1" data-year="R1"><option value="">—</option></select><input type="text" class="other" id="i-r1x" placeholder="Type a name" aria-label="Resident 1 name" hidden></div>
+  <div class="lbl"><label for="i-r2">Resident 2</label><select id="i-r2" data-year="R2"><option value="">—</option></select><input type="text" class="other" id="i-r2x" placeholder="Type a name" aria-label="Resident 2 name" hidden></div>
+  <div class="lbl"><label for="i-r3">Resident 3</label><select id="i-r3" data-year="R3"><option value="">—</option></select><input type="text" class="other" id="i-r3x" placeholder="Type a name" aria-label="Resident 3 name" hidden></div>
+  <label class="w4">หมายเหตุ<input type="text" enterkeyhint="next" autocapitalize="off" id="i-note"></label>
+ </form>
+ <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+  <div class="sheet-box">
+   <p id="sheet-t">Your image is ready. If it did not save by itself, press and hold the picture (phone) or right-click it (computer) and choose Save image.</p>
+   <img id="sheet-img" alt="Admission report cover image">
+   <div class="sheet-acts"><a id="sheet-dl" href="#" download>Download</a><button type="button" id="sheet-close">Close</button></div>
+  </div>
+ </div>
+ <p class="hint">Type in the boxes and the card updates as you go. Long text shrinks to fit its line. Diagnosis takes one item per line. Switch between the Festive and Plain card at the top. Ward, residents and consultation come from the AR metadata list; pick Other to type one that is not there. What you type stays on this device only. On a phone, Save image opens the share menu: choose Save image to keep it in Photos, or send it to a chat.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const TH_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const KEYS = ['date', 'sex', 'age', 'ward', 'underlying', 'presentation', 'diagnosis', 'consult', 'r1', 'r2', 'r3', 'note'];
+const STORE = 'ar-cover-v1';
+const lines = (v) => String(v || '').split('\n').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const fitSpan = (box, sp) => {
+  sp.style.transform = '';
+  const room = box.clientWidth - 6, need = sp.scrollWidth;
+  if (room > 0 && need > room) sp.style.transform = 'scaleX(' + Math.max(0.45, room / need).toFixed(3) + ')';
+};
+// A plain-card paragraph: same line pitch, smaller type until it fits its lines.
+const fitMulti = (el) => {
+  const box = el.closest('.p-multi'); el.style.fontSize = '';
+  if (!box || !box.clientHeight) return;
+  for (let f = 1; f >= 0.6 && el.scrollHeight > box.clientHeight + 2; f -= 0.05) el.style.fontSize = (2 * f).toFixed(3) + 'cqw';
+};
+const set = (k, v) => {
+  for (const el of document.querySelectorAll('.card [data-k="' + k + '"]')) {
+    el.textContent = '';
+    if (el.classList.contains('pm')) { el.textContent = k === 'diagnosis' ? lines(v).join('\n') : (v || ''); fitMulti(el); continue; }
+    const ls = k === 'diagnosis' && el.classList.contains('f') ? lines(v) : [String(v || '')];
+    if (el.classList.contains('f')) el.style.fontSize = ls.length > 1 ? (1.95 * (ls.length === 2 ? 0.9 : 0.7)).toFixed(3) + 'cqw' : '';
+    for (const l of ls.length ? ls : ['']) { const sp = document.createElement('span'); sp.textContent = l; el.append(sp); fitSpan(el, sp); }
+  }
+};
+const OTHER = '__other';
+const raw = (k) => { const el = $('#i-' + k); return el.tagName === 'SELECT' && el.value === OTHER ? $('#i-' + k + 'x').value : el.value; };
+const val = (k) => (k === 'diagnosis' ? lines(raw(k)).join('\n') : raw(k).replace(/\s+/g, ' ').trim());
+// Put a stored name back: pick it in the list if it is there, else "Other" with the name typed.
+const setRaw = (k, v) => {
+  if (k === 'consult') { msSet(v); return; }
+  const el = $('#i-' + k);
+  if (el.tagName !== 'SELECT') { el.value = v; return; }
+  const has = [...el.options].some((o) => o.value === v && v !== OTHER);
+  el.value = has || !v ? v : OTHER; const x = $('#i-' + k + 'x'); x.hidden = el.value !== OTHER; x.value = has ? '' : v;
+};
+const draw = () => {
+  const iso = $('#i-date').value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { const [y, m, d] = iso.split('-').map(Number); set('day', String(d)); set('month', TH_MONTHS[m - 1]); set('year', String(y + 543)); }
+  else { set('day', ''); set('month', ''); set('year', ''); }
+  for (const k of KEYS.slice(1)) set(k, val(k));
+};
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, raw(k)])))); } catch (e) {} };
+const restore = () => { try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d) for (const k of KEYS) if (typeof d[k] === 'string') setRaw(k, d[k]); } catch (e) {} };
+// Dropdown lists from meta.json (a copy of the "AR metadata" Google Sheet).
+const fillLists = (meta) => {
+  const th = (a, b) => a.localeCompare(b, 'th');
+  const lists = { ward: (meta.wards || []).slice(), r1: [], r2: [], r3: [] };
+  for (const k of ['r1', 'r2', 'r3']) lists[k] = (meta.residents || []).filter((r) => r.year === $('#i-' + k).dataset.year).map((r) => r.name).sort(th);
+  for (const k of SELECTS) {
+    const el = $('#i-' + k); el.replaceChildren(new Option('—', ''));
+    for (const n of lists[k]) el.append(new Option(n, n));
+    el.append(new Option(k === 'ward' ? 'Other (type a ward)' : 'Other (type a name)', OTHER));
+  }
+  const box = $('#ms-list'); box.replaceChildren();
+  for (const s of (meta.specialties || []).slice().sort()) {
+    const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.value = s;
+    l.append(c, document.createTextNode(s)); box.append(l);
+  }
+};
+const SELECTS = ['ward', 'r1', 'r2', 'r3'];
+for (const k of SELECTS) $('#i-' + k).addEventListener('change', (e) => { const x = $('#i-' + k + 'x'); x.hidden = e.target.value !== OTHER; if (!x.hidden) x.focus(); });
+
+/* Consultation: a dropdown of tickboxes, plus a box for anything not on the list. */
+const msSync = () => {
+  const picked = [...document.querySelectorAll('#ms-list input:checked')].map((c) => c.value);
+  const extra = $('#ms-other').value.split(',').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const all = [...picked, ...extra.filter((x) => !picked.includes(x))];
+  $('#i-consult').value = all.join(', ');
+  const t = $('#ms-text'); t.textContent = all.length ? all.join(', ') : 'Choose specialties'; t.className = all.length ? '' : 'ms-ph';
+};
+const msSet = (v) => {
+  const want = String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const boxes = [...document.querySelectorAll('#ms-list input')];
+  for (const c of boxes) c.checked = want.includes(c.value);
+  $('#ms-other').value = want.filter((w) => !boxes.some((c) => c.value === w)).join(', ');
+  msSync();
+};
+const msOpen = (open) => { $('#ms-panel').hidden = !open; $('#ms-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { const f = $('#ms-list input'); if (f) f.focus(); } };
+$('#ms-btn').addEventListener('click', () => msOpen($('#ms-panel').hidden));
+$('#ms-done').addEventListener('click', () => { msOpen(false); $('#ms-btn').focus(); });
+$('#ms-none').addEventListener('click', () => { msSet(''); draw(); save(); });
+$('#ms-panel').addEventListener('change', () => { msSync(); draw(); save(); });
+$('#ms-other').addEventListener('input', () => { msSync(); });
+document.addEventListener('click', (e) => { if (!$('#ms-panel').hidden && !$('#ms').contains(e.target)) msOpen(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#ms-panel').hidden) { msOpen(false); $('#ms-btn').focus(); } });
+$('#form').addEventListener('input', () => { draw(); save(); });
+$('#form').addEventListener('submit', (e) => e.preventDefault());
+$('#clear').addEventListener('click', () => { for (const k of KEYS) setRaw(k, ''); draw(); save(); $('#i-date').focus(); });
+window.addEventListener('resize', () => draw());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+// Plain layer: labels and dotted lines at the festive image's coordinates (pixels of 1421 x 1107).
+{
+  const W = 1421, H = 1107, pl = $('#pl');
+  const LINES = [[223, 347, 293], [458, 998, 293], [1199, 1359, 293], [228, 423, 381], [508, 597, 381], [784, 997, 381], [360, 1360, 464], [390, 1360, 540],
+    [217, 1360, 617], [269, 1360, 693], [339, 572, 768], [732, 966, 768], [1127, 1360, 768], [209, 1360, 849]];
+  // [text, x, line y, size px, anchor]: 'r' puts the label's right edge at x (just before its line), 'l' its left edge.
+  // [text, left x, line y, size px]: the festive image's own label positions.
+  const LABELS = [['ประจำวันที่', 62, 293, 33], ['เดือน', 364, 293, 33], ['พุทธศักราช', 1015, 293, 33],
+    ['Case ผู้ป่วย', 62, 381, 33], ['อายุ', 449, 381, 33], ['ปี', 606, 381, 33], ['หอผู้ป่วย', 655, 381, 33],
+    ['Underlying disease:', 62, 464, 33], ['Clinical presentation:', 62, 540, 33], ['Diagnosis:', 62, 617, 33],
+    ['Consultation:', 62, 693, 33], ['Attending: Resident 1', 62, 768, 27], ['Resident 2', 591, 768, 27], ['Resident 3', 986, 768, 27],
+    ['หมายเหตุ:', 62, 849, 33]];
+  for (const [x1, x2, y] of LINES) { const d = document.createElement('div'); d.className = 'pl-ln'; Object.assign(d.style, { left: x1 / W * 100 + '%', width: (x2 - x1) / W * 100 + '%', top: y / H * 100 + '%' }); pl.append(d); }
+  for (const [t, x, y, px] of LABELS) {
+    const d = document.createElement('div'); d.className = 'pl-lb'; d.textContent = t;
+    d.style.fontSize = (px / W * 100).toFixed(3) + 'cqw'; d.style.bottom = ((H - y - 2) / H * 100) + '%'; d.style.left = (x / W * 100) + '%';
+    pl.append(d);
+  }
+}
+const THEME = 'ar-cover-theme';
+const activeCard = () => $('#card');
+const setTheme = (t) => {
+  $('#theme').value = t === 'plain' ? 'plain' : 'fest';
+  $('#card').classList.toggle('is-plain', $('#theme').value === 'plain');
+  try { localStorage.setItem(THEME, $('#theme').value); } catch (e) {}
+  draw();
+};
+$('#theme').addEventListener('change', (e) => setTheme(e.target.value));
+try { setTheme(localStorage.getItem(THEME) || 'fest'); } catch (e) { setTheme('fest'); }
+restore(); draw();
+fetch('meta.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((m) => { fillLists(m); restore(); draw(); })
+  .catch(() => { for (const k of SELECTS) { const el = $('#i-' + k); if (el.options.length < 2) el.append(new Option('Other (type a name)', OTHER)); } restore(); draw(); });
+
+const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+let lastUrl = '';
+const showSheet = (url, name) => {
+  $('#sheet-img').src = url; const dl = $('#sheet-dl'); dl.href = url; dl.download = name;
+  $('#sheet').hidden = false; $('#sheet-close').focus();
+};
+$('#sheet-close').addEventListener('click', () => { $('#sheet').hidden = true; $('#png').focus(); });
+$('#sheet').addEventListener('click', (e) => { if (e.target === $('#sheet')) $('#sheet').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#sheet').hidden = true; });
+// Enter moves to the next box, as on a paper form.
+$('#form').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  e.preventDefault(); const all = [...$('#form').querySelectorAll('#form > * input:not([hidden]):not([type=hidden]):not([type=checkbox]):not(#ms-other), #form select')]; const n = all[all.indexOf(e.target) + 1];
+  if (n) n.focus(); else e.target.blur();
+});
+const render = async (type) => {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const card = activeCard(); const plain = card.classList.contains('is-plain');
+  const canvas = await html2canvas(card, { scale: 1421 / card.clientWidth, backgroundColor: plain ? '#ffffff' : '#3b0d0d', useCORS: true, logging: false });
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('empty image'))), type, 0.92));
+};
+$('#png').addEventListener('click', async () => {
+  const b = $('#png'); const st = $('#status');
+  if (typeof html2canvas === 'undefined') { st.textContent = 'The image library could not load. Check the connection and reload.'; return; }
+  const jpg = $('#fmt').value === 'jpg';
+  const name = 'AR-cover-' + ($('#i-date').value || 'blank') + ($('#theme').value === 'plain' ? '-plain' : '') + (jpg ? '.jpg' : '.png');
+  b.disabled = true; const old = b.textContent; b.textContent = 'Making image…';
+  document.activeElement && document.activeElement.blur();
+  try {
+    const blob = await render(jpg ? 'image/jpeg' : 'image/png');
+    // Phones: open the share sheet, where "Save image" puts it in Photos (or send it straight to LINE).
+    if (isTouch && navigator.canShare) {
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'AR cover' }); st.textContent = 'Image ready: ' + name; return; }
+        catch (e) { if (e && e.name === 'AbortError') { st.textContent = ''; return; } }
+      }
+    }
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = lastUrl; a.download = name; document.body.append(a); a.click(); a.remove();
+    st.textContent = 'Saved ' + name;
+    if (isTouch) showSheet(lastUrl, name);
+  } catch (e) { st.textContent = 'Could not make the image (' + (e.message || e) + ').'; }
+  finally { b.disabled = false; b.textContent = old; }
+});
+
+}
+</script>
+</body>
+</html>
