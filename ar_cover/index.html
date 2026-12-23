@@ -235,7 +235,7 @@ const fillLists = (meta) => {
     el.append(new Option(k === 'ward' ? 'Other (type a ward)' : 'Other (type a name)', OTHER));
   }
   const box = $('#ms-list'); box.replaceChildren();
-  for (const s of (meta.specialties || []).slice().sort()) {
+  for (const s of (meta.specialties || [])) {
     const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.value = s;
     l.append(c, document.createTextNode(s)); box.append(l);
   }

@@ -480,20 +480,20 @@
   }
  ],
  "specialties": [
-  "Cardiology",
+  "Cardio",
   "Critical care",
-  "Dermatology",
-  "Endocrinology",
-  "Gastroenterology and hepatology",
-  "Hematology",
-  "Infectious diseases",
-  "Nephrology",
-  "Neurology",
+  "Skin",
+  "Endocrine",
+  "GI",
+  "Hemato",
+  "ID",
+  "Nephro",
+  "Neuro",
   "Nutrition",
-  "Oncology",
-  "Pulmonology",
-  "Rheumatology",
-  "Toxicology"
+  "Onco",
+  "Chest",
+  "Rheumato",
+  "Toxico"
  ],
  "wards": [
   "CCU 1",
