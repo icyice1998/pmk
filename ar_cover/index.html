@@ -74,26 +74,28 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
 /* The card: the template image with text laid on its dotted lines (coordinates in image pixels, 1421 x 1107). */
 .card { position: relative; width: 100%; aspect-ratio: 1421 / 1107; container-type: inline-size;
   background: url("cover.jpg") center / 100% 100% no-repeat; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-.f { position: absolute; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 .35cqw .25cqw;
-  font-family: "Sarabun", sans-serif; font-weight: 500; color: var(--ink); font-size: 1.95cqw; line-height: 1.15;
-  white-space: nowrap; outline: none; border-radius: .3cqw; }
-.f.c { justify-content: center; }
-.f > span { display: inline-block; transform-origin: left bottom; }
-.f.c > span { transform-origin: center bottom; }
-.f.col { flex-direction: column; justify-content: flex-end; align-items: flex-start; }
-.f.col > span { line-height: 1.05; }
-.form textarea { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; resize: vertical; line-height: 1.4; }
-.form textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* Plain style: the same card, lines and padding as Festive, drawn black on white. */
-.pl { display: none; position: absolute; inset: 0; z-index: 0; }
-.card .f { z-index: 1; }
-.card.is-plain { background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-.card.is-plain .pl { display: block; }
-.card.is-plain .f { color: #111; }
-.pl-title { position: absolute; left: 22.38%; width: 59.26%; top: 6.32%; height: 9.03%; border: .22cqw solid #111; border-radius: 3.6cqw;
-  display: grid; place-items: center; font: 500 4.6cqw/1 "Kanit", "Sarabun", sans-serif; color: #111; }
-.pl-ln { position: absolute; border-bottom: .12cqw dotted #555; height: 0; }
-.pl-lb { position: absolute; font: 400 2.3cqw/1.25 "Kanit", "Sarabun", sans-serif; color: #222; white-space: nowrap; }
+/* Inside of the card, laid out like the department's paper form (lines at an even pitch), the same in both styles.
+   All sizes in cqw so the saved image is identical at any screen width. 1cqw = 14.21px of the 1421px image. */
+.card { --p: 4.222cqw; --ink: #1c1210; font-family: "Kanit", "Sarabun", sans-serif; }
+.panel { position: absolute; left: 1.83%; right: 1.83%; top: 17.6%; bottom: 17.9%; background: #fbf8f2; border: .25cqw solid #d6ae58; border-radius: 2.9cqw; }
+.in { position: absolute; left: 4.36%; right: 4.29%; top: 18.4%; }
+.row { display: flex; align-items: flex-end; height: var(--p); }
+.lb { font-weight: 300; font-size: 2.15cqw; line-height: 1; color: #3b3b3b; white-space: nowrap; padding-bottom: .5cqw; }
+.v { height: 100%; min-width: 0; border-bottom: .12cqw dotted #6b6b6b; display: flex; align-items: flex-end; justify-content: center; white-space: nowrap;
+  padding: 0 .5cqw .3cqw; font-weight: 400; font-size: 2.15cqw; line-height: 1.15; color: var(--ink); }
+.v > span { display: inline-block; transform-origin: center bottom; }
+.blk { position: relative; height: calc(var(--n) * var(--p)); }
+.blk-lines { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(var(--n), 1fr); }
+.blk-lines i { border-bottom: .12cqw dotted #6b6b6b; }
+.blk-text { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; height: 100%; }
+.blk-text .lb { line-height: var(--p); padding: 0; transform: translateY(.35cqw); }
+.pm { font-weight: 400; font-size: 2.15cqw; line-height: var(--p); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.1cqw; transform: translateY(.12cqw); }
+/* Plain: black on white with an outlined title; Festive: the picture, with a cream panel over its own form. */
+.pl-title { display: none; position: absolute; left: 22.38%; width: 59.26%; top: 6.32%; height: 9.03%; border: .22cqw solid #111; border-radius: 3.6cqw;
+  place-items: center; font: 500 4.6cqw/1 "Kanit", "Sarabun", sans-serif; color: #111; }
+.card.is-plain { background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.35); --ink: #111; }
+.card.is-plain .pl-title { display: grid; }
+.card.is-plain .panel { background: #fff; border-color: transparent; }
 @media print {
   @page { size: landscape; margin: 0; }
   html, body { background: #fff; }
@@ -117,27 +119,22 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
  </div>
 
  <div class="card" id="card" role="img" aria-label="Admission report cover">
-  <div class="f c" data-k="day"   style="left:15.69%;width:8.73%;top:22.29%;height:4%"></div>
-  <div class="f c" data-k="month" style="left:32.23%;width:38.03%;top:22.29%;height:4%"></div>
-  <div class="f c" data-k="year"  style="left:84.38%;width:11.26%;top:22.29%;height:4%"></div>
-  <div class="f c" data-k="sex"   style="left:16.04%;width:13.72%;top:30.24%;height:4%"></div>
-  <div class="f c" data-k="age"   style="left:35.75%;width:6.26%;top:30.24%;height:4%"></div>
-  <div class="f c" data-k="ward"  style="left:55.17%;width:15.0%;top:30.24%;height:4%"></div>
-  <div class="f" data-k="underlying"   style="left:25.33%;width:70.37%;top:37.73%;height:4%"></div>
-  <div class="f" data-k="presentation" style="left:27.45%;width:68.25%;top:44.6%;height:4%"></div>
-  <div class="f col" data-k="diagnosis" style="left:15.27%;width:80.43%;top:49.3%;height:6.26%"></div>
-  <div class="f" data-k="consult"      style="left:18.93%;width:76.77%;top:58.42%;height:4%"></div>
-  <div class="f c" data-k="r1" style="left:23.86%;width:16.4%;top:65.2%;height:4%"></div>
-  <div class="f c" data-k="r2" style="left:51.51%;width:16.47%;top:65.2%;height:4%"></div>
-  <div class="f c" data-k="r3" style="left:79.31%;width:16.4%;top:65.2%;height:4%"></div>
-  <div class="f" data-k="note" style="left:14.71%;width:81.0%;top:72.51%;height:4%"></div>
-  <div class="pl" id="pl" aria-hidden="true"><div class="pl-title">Admission report</div></div>
+  <div class="pl-title">Admission report</div>
+  <div class="panel"></div>
+  <div class="in">
+   <div class="row"><span class="lb">ประจำวันที่</span><span class="v" data-k="day" style="flex:288"></span><span class="lb">&nbsp;เดือน</span><span class="v" data-k="month" style="flex:357"></span><span class="lb">&nbsp;พุทธศักราช</span><span class="v" data-k="year" style="flex:288"></span></div>
+   <div class="row"><span class="lb">Case ผู้ป่วย</span><span class="v" data-k="sex" style="flex:451"></span><span class="lb">&nbsp;อายุ</span><span class="v" data-k="age" style="flex:165"></span><span class="lb">&nbsp;ปี&nbsp;&nbsp;หอผู้ป่วย</span><span class="v" data-k="ward" style="flex:321"></span></div>
+   <div class="blk" style="--n:2"><div class="blk-lines"><i></i><i></i></div><div class="blk-text"><span class="lb">Underlying disease:</span><span class="pm" data-k="underlying"></span></div></div>
+   <div class="blk" style="--n:2"><div class="blk-lines"><i></i><i></i></div><div class="blk-text"><span class="lb">Clinical presentation:</span><span class="pm" data-k="presentation"></span></div></div>
+   <div class="blk" style="--n:3"><div class="blk-lines"><i></i><i></i><i></i></div><div class="blk-text"><span class="lb">Diagnosis:</span><span class="pm" data-k="diagnosis"></span></div></div>
+   <div class="blk" style="--n:1"><div class="blk-lines"><i></i></div><div class="blk-text"><span class="lb">Consultation:</span><span class="pm" data-k="consult"></span></div></div>
+   <div class="row"><span class="lb">Attending:&nbsp;&nbsp;&nbsp;Resident 1</span><span class="v" data-k="r1" style="flex:1"></span><span class="lb">&nbsp;Resident 2</span><span class="v" data-k="r2" style="flex:1"></span><span class="lb">&nbsp;Resident 3</span><span class="v" data-k="r3" style="flex:1"></span></div>
+  </div>
  </div>
-
  <form class="form" id="form" autocomplete="off">
   <label class="w2">AR date<input type="date" id="i-date"></label>
-  <label>Case ผู้ป่วย<input type="text" enterkeyhint="next" autocapitalize="off" id="i-sex" placeholder="ชาย / หญิง"></label>
-  <label>อายุ (ปี)<input type="text" enterkeyhint="next" autocapitalize="off" id="i-age" inputmode="numeric"></label>
+  <label>Case ผู้ป่วย<select id="i-sex"><option value="">—</option><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
+  <label>อายุ (ปี)<input type="text" enterkeyhint="next" id="i-age" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0–120"></label>
   <div class="lbl"><label for="i-ward">หอผู้ป่วย</label><select id="i-ward"><option value="">—</option></select><input type="text" class="other" id="i-wardx" placeholder="Type a ward" aria-label="Ward name" hidden></div>
   <label class="w4">Underlying disease<input type="text" enterkeyhint="next" autocapitalize="off" id="i-underlying"></label>
   <label class="w4">Clinical presentation<input type="text" enterkeyhint="next" autocapitalize="off" id="i-presentation"></label>
@@ -156,7 +153,6 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
   <div class="lbl"><label for="i-r1">Resident 1</label><select id="i-r1" data-year="R1"><option value="">—</option></select><input type="text" class="other" id="i-r1x" placeholder="Type a name" aria-label="Resident 1 name" hidden></div>
   <div class="lbl"><label for="i-r2">Resident 2</label><select id="i-r2" data-year="R2"><option value="">—</option></select><input type="text" class="other" id="i-r2x" placeholder="Type a name" aria-label="Resident 2 name" hidden></div>
   <div class="lbl"><label for="i-r3">Resident 3</label><select id="i-r3" data-year="R3"><option value="">—</option></select><input type="text" class="other" id="i-r3x" placeholder="Type a name" aria-label="Resident 3 name" hidden></div>
-  <label class="w4">หมายเหตุ<input type="text" enterkeyhint="next" autocapitalize="off" id="i-note"></label>
  </form>
  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t">
   <div class="sheet-box">
@@ -173,7 +169,7 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45
 {
 const $ = (s) => document.querySelector(s);
 const TH_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-const KEYS = ['date', 'sex', 'age', 'ward', 'underlying', 'presentation', 'diagnosis', 'consult', 'r1', 'r2', 'r3', 'note'];
+const KEYS = ['date', 'sex', 'age', 'ward', 'underlying', 'presentation', 'diagnosis', 'consult', 'r1', 'r2', 'r3'];
 const STORE = 'ar-cover-v1';
 const lines = (v) => String(v || '').split('\n').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const fitSpan = (box, sp) => {
@@ -181,19 +177,17 @@ const fitSpan = (box, sp) => {
   const room = box.clientWidth - 6, need = sp.scrollWidth;
   if (room > 0 && need > room) sp.style.transform = 'scaleX(' + Math.max(0.45, room / need).toFixed(3) + ')';
 };
-// A plain-card paragraph: same line pitch, smaller type until it fits its lines.
+// A paragraph field: same line pitch, smaller type until it fits its lines.
 const fitMulti = (el) => {
-  const box = el.closest('.p-multi'); el.style.fontSize = '';
+  const box = el.closest('.blk'); el.style.fontSize = '';
   if (!box || !box.clientHeight) return;
-  for (let f = 1; f >= 0.6 && el.scrollHeight > box.clientHeight + 2; f -= 0.05) el.style.fontSize = (2 * f).toFixed(3) + 'cqw';
+  for (let f = 1; f >= 0.6 && el.scrollHeight > box.clientHeight + 2; f -= 0.05) el.style.fontSize = (2.15 * f).toFixed(3) + 'cqw';
 };
 const set = (k, v) => {
   for (const el of document.querySelectorAll('.card [data-k="' + k + '"]')) {
     el.textContent = '';
-    if (el.classList.contains('pm')) { el.textContent = k === 'diagnosis' ? lines(v).join('\n') : (v || ''); fitMulti(el); continue; }
-    const ls = k === 'diagnosis' && el.classList.contains('f') ? lines(v) : [String(v || '')];
-    if (el.classList.contains('f')) el.style.fontSize = ls.length > 1 ? (1.95 * (ls.length === 2 ? 0.9 : 0.7)).toFixed(3) + 'cqw' : '';
-    for (const l of ls.length ? ls : ['']) { const sp = document.createElement('span'); sp.textContent = l; el.append(sp); fitSpan(el, sp); }
+    if (el.classList.contains('pm')) { el.textContent = v || ''; fitMulti(el); continue; }
+    const sp = document.createElement('span'); sp.textContent = v || ''; el.append(sp); fitSpan(el, sp);
   }
 };
 const OTHER = '__other';
@@ -205,6 +199,7 @@ const setRaw = (k, v) => {
   const el = $('#i-' + k);
   if (el.tagName !== 'SELECT') { el.value = v; return; }
   const has = [...el.options].some((o) => o.value === v && v !== OTHER);
+  if (!$('#i-' + k + 'x')) { el.value = has ? v : ''; return; }
   el.value = has || !v ? v : OTHER; const x = $('#i-' + k + 'x'); x.hidden = el.value !== OTHER; x.value = has ? '' : v;
 };
 const draw = () => {
@@ -214,7 +209,7 @@ const draw = () => {
   for (const k of KEYS.slice(1)) set(k, val(k));
 };
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, raw(k)])))); } catch (e) {} };
-const restore = () => { try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d) for (const k of KEYS) if (typeof d[k] === 'string') setRaw(k, d[k]); } catch (e) {} };
+const restore = () => { try { const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (d) for (const k of KEYS) if (typeof d[k] === 'string') setRaw(k, k === 'age' ? d[k].replace(/[^0-9]/g, '').slice(0, 3) : d[k]); } catch (e) {} };
 // Dropdown lists from meta.json (a copy of the "AR metadata" Google Sheet).
 const fillLists = (meta) => {
   const th = (a, b) => a.localeCompare(b, 'th');
@@ -257,30 +252,13 @@ $('#ms-panel').addEventListener('change', () => { msSync(); draw(); save(); });
 $('#ms-other').addEventListener('input', () => { msSync(); });
 document.addEventListener('click', (e) => { if (!$('#ms-panel').hidden && !$('#ms').contains(e.target)) msOpen(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#ms-panel').hidden) { msOpen(false); $('#ms-btn').focus(); } });
+// Age: whole years only (digits, at most 3).
+$('#i-age').addEventListener('input', (e) => { let v = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 3); if (+v > 120) v = '120'; if (v !== e.target.value) e.target.value = v; });
 $('#form').addEventListener('input', () => { draw(); save(); });
 $('#form').addEventListener('submit', (e) => e.preventDefault());
 $('#clear').addEventListener('click', () => { for (const k of KEYS) setRaw(k, ''); draw(); save(); $('#i-date').focus(); });
 window.addEventListener('resize', () => draw());
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
-// Plain layer: labels and dotted lines at the festive image's coordinates (pixels of 1421 x 1107).
-{
-  const W = 1421, H = 1107, pl = $('#pl');
-  const LINES = [[223, 347, 293], [458, 998, 293], [1199, 1359, 293], [228, 423, 381], [508, 597, 381], [784, 997, 381], [360, 1360, 464], [390, 1360, 540],
-    [217, 1360, 617], [269, 1360, 693], [339, 572, 768], [732, 966, 768], [1127, 1360, 768], [209, 1360, 849]];
-  // [text, x, line y, size px, anchor]: 'r' puts the label's right edge at x (just before its line), 'l' its left edge.
-  // [text, left x, line y, size px]: the festive image's own label positions.
-  const LABELS = [['ประจำวันที่', 62, 293, 33], ['เดือน', 364, 293, 33], ['พุทธศักราช', 1015, 293, 33],
-    ['Case ผู้ป่วย', 62, 381, 33], ['อายุ', 449, 381, 33], ['ปี', 606, 381, 33], ['หอผู้ป่วย', 655, 381, 33],
-    ['Underlying disease:', 62, 464, 33], ['Clinical presentation:', 62, 540, 33], ['Diagnosis:', 62, 617, 33],
-    ['Consultation:', 62, 693, 33], ['Attending: Resident 1', 62, 768, 27], ['Resident 2', 591, 768, 27], ['Resident 3', 986, 768, 27],
-    ['หมายเหตุ:', 62, 849, 33]];
-  for (const [x1, x2, y] of LINES) { const d = document.createElement('div'); d.className = 'pl-ln'; Object.assign(d.style, { left: x1 / W * 100 + '%', width: (x2 - x1) / W * 100 + '%', top: y / H * 100 + '%' }); pl.append(d); }
-  for (const [t, x, y, px] of LABELS) {
-    const d = document.createElement('div'); d.className = 'pl-lb'; d.textContent = t;
-    d.style.fontSize = (px / W * 100).toFixed(3) + 'cqw'; d.style.bottom = ((H - y - 2) / H * 100) + '%'; d.style.left = (x / W * 100) + '%';
-    pl.append(d);
-  }
-}
 const THEME = 'ar-cover-theme';
 const activeCard = () => $('#card');
 const setTheme = (t) => {
